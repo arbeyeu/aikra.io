@@ -70,7 +70,7 @@ export function restrictRequests(db, onDenied) {
     if (action === SQLITE_SELECT) return SQLITE_OK;
     if ((action === SQLITE_READ || action === SQLITE_INSERT) && schema === 'main' && first === 'requests') return SQLITE_OK;
     if (action === SQLITE_PRAGMA && first === 'quick_check' && !second) return SQLITE_OK;
-    if (action === SQLITE_FUNCTION && second === 'current_timestamp') return SQLITE_OK;
+    if (action === SQLITE_FUNCTION && second?.toLowerCase() === 'current_timestamp') return SQLITE_OK;
     onDenied();
     return SQLITE_DENY;
   });
