@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+data
+.env*
+*.db
+*.db-*
+*.sqlite*
+*.enc
+*.key
+*.pfx
+*.p12

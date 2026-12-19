@@ -8,6 +8,14 @@ Run `npm.cmd run admin:provision` in a private terminal. It generates a strong r
 
 ## Configuration reference
 
+### Railway deployment
+
+The root Dockerfile runs the existing application behind a local reverse proxy. Railway terminates public HTTPS, and the application still enforces production startup requirements. Connect the GitHub repository, attach a persistent volume at `/data`, generate a public domain, and use one replica. The container uses Railway's provided `PORT`, `RAILWAY_PUBLIC_DOMAIN`, and `RAILWAY_VOLUME_MOUNT_PATH` variables. The database is stored at `/data/aikra/aikra.db`.
+
+Configure `AIKRA_DATA_KEY`, `AIKRA_ADMIN_HASH`, `AIKRA_ADMIN_TOTP`, and `AIKRA_SECURITY_CONTACT` in the Railway service's Variables tab before deployment. Generate the administrator values with `npm.cmd run admin:provision` in a private local terminal and enroll the authenticator key. Generate the data key once with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and retain a secured recovery copy. Set the security contact to a verified security mailbox. Railway supplies the initial HTTPS origin automatically. Set `AIKRA_ORIGIN` to the exact HTTPS origin if changing the canonical domain. Keep keys out of GitHub. The Docker image does not include local database files. An existing database should be migrated privately as documented below before import.
+
+Railway configuration references: [Public networking](https://docs.railway.com/networking/public-networking), [Volumes](https://docs.railway.com/volumes), [Variables](https://docs.railway.com/variables).
+
 | Variable | Meaning |
 |---|---|
 | `NODE_ENV=production` | Enforce production startup guards |
