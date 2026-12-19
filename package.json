@@ -1,0 +1,28 @@
+{
+  "name": "aikra.io",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "requests": "node requests.js",
+    "build": "node components/build.mjs",
+    "security:check": "node security/check.mjs",
+    "security:monitor": "node security/monitor.mjs",
+    "admin:provision": "node provision-admin.js",
+    "backup": "node backup.js"
+  },
+  "devDependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@shadergradient/react": "^2.4.20",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.169.0"
+  }
+}

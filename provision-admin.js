@@ -1,0 +1,15 @@
+﻿import { randomBytes } from 'node:crypto';
+import { derivePassword } from './security.js';
+const password = randomBytes(24).toString('base64url');
+const salt = randomBytes(16);
+const totp = randomBytes(20);
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+let bits = '';
+for (const byte of totp) bits += byte.toString(2).padStart(8, '0');
+const base32 = bits.match(/.{5}/g).map(part => alphabet[parseInt(part, 2)]).join('');
+const passwordHash = await derivePassword(password, salt);
+console.log('Store these values directly in your password manager and server secret manager.');
+console.log('Administrator password:', password);
+console.log('Authenticator manual key (TOTP, SHA-1, 6 digits, 30 seconds):', base32);
+console.log('AIKRA_ADMIN_HASH=' + salt.toString('hex') + ':' + passwordHash.toString('hex'));
+console.log('AIKRA_ADMIN_TOTP=' + totp.toString('hex'));

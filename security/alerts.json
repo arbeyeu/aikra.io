@@ -1,0 +1,97 @@
+{
+  "source": "application structured stdout JSON",
+  "retentionDays": 30,
+  "rules": [
+    {
+      "event": "login_failed",
+      "count": 5,
+      "withinSeconds": 900,
+      "severity": "high",
+      "action": "Investigate attempted administrator access; verify owner and edge logs."
+    },
+    {
+      "event": "access_denied",
+      "count": 10,
+      "withinSeconds": 300,
+      "severity": "medium",
+      "action": "Review unauthorized access patterns and edge blocks."
+    },
+    {
+      "event": "rate_limited",
+      "count": 10,
+      "withinSeconds": 60,
+      "severity": "high",
+      "action": "Evaluate bot traffic and edge rate limits."
+    },
+    {
+      "event": "request_rejected",
+      "count": 20,
+      "withinSeconds": 300,
+      "severity": "medium",
+      "action": "Review validation failures with privacy-safe metadata."
+    },
+    {
+      "event": "unknown_route",
+      "count": 20,
+      "withinSeconds": 300,
+      "severity": "medium",
+      "action": "Review route probing and traversal attempts."
+    },
+    {
+      "event": "admin_leads_read",
+      "count": 20,
+      "withinSeconds": 300,
+      "severity": "medium",
+      "action": "Investigate unexpected bulk lead access."
+    },
+    {
+      "event": "application_error",
+      "count": 3,
+      "withinSeconds": 300,
+      "severity": "high",
+      "action": "Investigate internal errors and database availability."
+    },
+    {
+      "event": "integrity_changed",
+      "count": 1,
+      "withinSeconds": 300,
+      "severity": "critical",
+      "action": "Isolate instance and verify deployment artifacts."
+    },
+    {
+      "event": "integrity_unavailable",
+      "count": 1,
+      "withinSeconds": 300,
+      "severity": "high",
+      "action": "Verify filesystem integrity and permissions."
+    },
+    {
+      "event": "database_integrity_failed",
+      "count": 1,
+      "withinSeconds": 300,
+      "severity": "critical",
+      "action": "Isolate writes and verify backup recovery."
+    },
+    {
+      "event": "potential_injection",
+      "count": 3,
+      "withinSeconds": 300,
+      "severity": "medium",
+      "action": "Review rejected injection-like submissions and related edge metadata."
+    },
+    {
+      "event": "privilege_probe",
+      "count": 3,
+      "withinSeconds": 300,
+      "severity": "high",
+      "action": "Review probing of administrative functions."
+    },
+    {
+      "event": "database_policy_denied",
+      "count": 1,
+      "withinSeconds": 300,
+      "severity": "high",
+      "action": "Investigate attempts to execute unauthorized SQLite operations."
+    }
+  ]
+}

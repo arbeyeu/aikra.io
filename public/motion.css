@@ -1,0 +1,417 @@
+.motion-toggle {
+  position: absolute;
+  bottom: 23px;
+  right: 28px;
+  background: #0a0a0a8a;
+  backdrop-filter: blur(15px);
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  line-height: 0;
+  color: #eee;
+}
+
+.motion-toggle:hover {
+  background: #252525;
+  border-color: #eee;
+}
+
+.motion-toggle .icon {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 650px) {
+  .motion-toggle {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+#workspace {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+
+#workspace:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 16% 40%, #1647854a, transparent 45%),
+    radial-gradient(ellipse at 80% 55%, #08605540, transparent 50%);
+}
+
+.app {
+  background: linear-gradient(120deg, #121519, #0a0e0e);
+}
+
+.steps>*,
+.features a,
+.app {
+  position: relative;
+  isolation: isolate;
+}
+
+.steps>*:before,
+.features a:before,
+.app:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(235px circle at var(--mx, 50%) var(--my, 50%),
+      #a4cfff17,
+      transparent);
+  transition: opacity 0.35s;
+}
+
+.steps> :nth-child(2):before {
+  background: radial-gradient(245px circle at var(--mx) var(--my),
+      #44ffe119,
+      transparent);
+}
+
+.steps> :nth-child(3):before {
+  background: radial-gradient(245px circle at var(--mx) var(--my),
+      #ff873619,
+      transparent);
+}
+
+.diagram {
+  width: 100%;
+  height: 142px;
+  display: block;
+  margin: 15px 0 26px;
+  color: #78afff;
+  filter: drop-shadow(0 0 9px #397eff63);
+}
+
+.steps a:nth-child(2) .diagram {
+  color: #53dcc4;
+  filter: drop-shadow(0 0 10px #00ffbf53);
+}
+
+.steps a:nth-child(3) .diagram {
+  color: #ffb763;
+  filter: drop-shadow(0 0 8px #ff7d375c);
+}
+
+.diagram>path:not(.meter, .packet) {
+  opacity: 0.42;
+}
+
+.packet {
+  stroke: #fff;
+  stroke-dasharray: 7 93;
+  stroke-dashoffset: 7;
+}
+
+.echo,
+.meter {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (hover: hover) {
+  :root:not(.still) :is(.steps > *, .features a, .app):hover:before {
+    opacity: 1;
+  }
+
+  .features a:hover .icon {
+    color: #75eed8;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro>* {
+    animation: arrive 0.28s cubic-bezier(0.2, 0.77, 0.18, 1) backwards;
+  }
+
+  .intro p {
+    animation-delay: 0.04s;
+  }
+
+  .intro .actions {
+    animation-delay: 0.08s;
+  }
+
+  .reveal {
+    transition:
+      opacity 0.64s,
+      transform 0.72s cubic-bezier(0.17, 0.74, 0.16, 1),
+      background-color 0.3s;
+  }
+
+  .reveal:not(.entered):not(:focus-within) {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  @media (min-width: 1051px) {
+    .steps .reveal:nth-child(2) {
+      transition-delay: 75ms;
+    }
+
+    .steps .reveal:nth-child(3) {
+      transition-delay: 150ms;
+    }
+  }
+
+  .steps .entered .packet {
+    animation: travel 2.7s linear infinite;
+  }
+
+  .steps .packet:nth-of-type(4) {
+    animation-delay: -0.6s;
+  }
+
+  .steps .packet:nth-of-type(7) {
+    animation-delay: -1.2s;
+  }
+
+  .entered .meter {
+    animation: meter 0.73s ease-in-out infinite alternate;
+  }
+
+  .entered .echo {
+    animation: echo 2.2s ease-out infinite;
+  }
+
+  .features .icon,
+  .btn .icon,
+  .steps h3 .icon,
+  summary .icon {
+    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .features a:hover .icon {
+    transform: scale(1.16) rotate(-7deg);
+  }
+
+  .steps a:hover h3 .icon,
+  .btn.light:hover .icon {
+    transform: translate(3px, -3px);
+  }
+
+  #panel .suggest,
+  #panel .metrics strong,
+  details[open] p,
+  dialog[open] {
+    animation: arrive 0.36s ease-out backwards;
+  }
+
+  #panel[data-state="dialing"] .rows .row:first-child img,
+  #panel[data-state="dialing"][data-lines="three"] .rows .row img,
+  #panel[data-state="connected"] .quote img {
+    animation: ring 1.1s ease-out infinite;
+  }
+
+  #panel[data-state="dialing"][data-lines="three"] .row:nth-child(2) img {
+    animation-delay: 0.14s;
+  }
+
+  #panel[data-state="dialing"][data-lines="three"] .row:nth-child(3) img {
+    animation-delay: 0.24s;
+  }
+
+  #panel .metrics strong {
+    color: #89f0d8;
+  }
+
+  .suggest {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .suggest:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg,
+        transparent 28%,
+        #bafff014,
+        transparent 68%);
+    animation: sweep 1.1s both;
+    pointer-events: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+}
+
+@keyframes echo {
+  from {
+    opacity: 0.85;
+  }
+
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes meter {
+  from {
+    transform: scaleY(0.27);
+  }
+
+  to {
+    transform: scaleY(1.16);
+  }
+}
+
+@keyframes travel {
+  to {
+    stroke-dashoffset: -93;
+  }
+}
+
+@keyframes ring {
+  0% {
+    box-shadow: 0 0 0 0 #69ffe588;
+  }
+
+  100% {
+    box-shadow: 0 0 0 10px #69ffe500;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.still *:not(.water-plane),
+.still *:not(.hero, .end):before,
+.still *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.still {
+  scroll-behavior: auto;
+}
+
+.still .reveal:not(.entered) {
+  opacity: 1;
+  transform: none;
+}
+
+.offscreen:before,
+.offscreen * {
+  animation-play-state: paused !important;
+}
+
+@media print {
+  .reveal:not(.entered) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .motion-toggle {
+    display: none;
+  }
+}
+
+.hero,
+.end {
+  background: #030303;
+}
+
+.water-plane,
+.hero:after,
+.end:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.water-plane {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.water-plane.loaded {
+  opacity: 1;
+}
+
+.hero:after,
+.end:after {
+  content: "";
+  background: linear-gradient(90deg,
+      rgba(5, 5, 14, 0.69),
+      rgba(5, 5, 14, 0.31) 45%,
+      transparent 75%);
+}
+
+@media (max-width: 650px) {
+
+  .hero:after,
+  .end:after {
+    background: linear-gradient(170deg,
+        rgba(5, 5, 14, 0.75),
+        rgba(5, 5, 14, 0.34) 56%,
+        transparent 84%);
+  }
+}
+
+.hero:before,
+.end:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/night.webp) center/cover no-repeat;
+}
+
+:is(.hero, .end):before,
+.water-plane {
+  translate: var(--water-x, 0%) var(--water-y, 0%);
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+  animation: water-drift 8s ease-in-out -2s infinite alternate;
+}
+
+.still :is(.hero, .end):before,
+.still .water-plane,
+.hero:has(.loaded):before,
+.end:has(.loaded):before {
+  animation-play-state: paused;
+}
+
+.still :is(.hero, .end):before,
+.still .water-plane {
+  translate: none;
+  transition: none;
+}
+
+@keyframes water-drift {
+  from {
+    transform: scale(1.29) translate(-6%, 3%);
+  }
+
+  50% {
+    transform: scale(1.32) translate(1%, -4%);
+  }
+
+  to {
+    transform: scale(1.29) translate(6%, 2%);
+  }
+}

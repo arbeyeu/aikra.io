@@ -1,0 +1,14 @@
+node_modules/
+data/
+.env*
+.DS_Store
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.enc
+*.key
+*.pfx
+*.p12
