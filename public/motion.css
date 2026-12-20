@@ -206,17 +206,17 @@
     animation: arrive 0.36s ease-out backwards;
   }
 
-  #panel[data-state="dialing"] .rows .row:first-child img,
-  #panel[data-state="dialing"][data-lines="three"] .rows .row img,
-  #panel[data-state="connected"] .quote img {
+  #panel[data-state="dialing"] .rows .row:first-child .avatar,
+  #panel[data-state="dialing"][data-lines="three"] .rows .row .avatar,
+  #panel[data-state="connected"] .quote .avatar {
     animation: ring 1.1s ease-out infinite;
   }
 
-  #panel[data-state="dialing"][data-lines="three"] .row:nth-child(2) img {
+  #panel[data-state="dialing"][data-lines="three"] .row:nth-child(2) .avatar {
     animation-delay: 0.14s;
   }
 
-  #panel[data-state="dialing"][data-lines="three"] .row:nth-child(3) img {
+  #panel[data-state="dialing"][data-lines="three"] .row:nth-child(3) .avatar {
     animation-delay: 0.24s;
   }
 

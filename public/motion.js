@@ -5,9 +5,11 @@ const hero = document.querySelector(".hero");
 const button = document.createElement("button");
 button.className = "motion-toggle";
 hero.append(button);
-let paused = false;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let paused = reduced.matches;
 try {
-  paused = localStorage.getItem("aikra-motion-paused") === "true";
+  const saved = localStorage.getItem("aikra-motion-paused");
+  if (saved !== null) paused = saved === "true";
 } catch {}
 function sync() {
   root.classList.toggle("still", paused);
@@ -21,11 +23,13 @@ button.onclick = () => {
     localStorage.setItem("aikra-motion-paused", String(paused));
   } catch {}
   sync();
+  if (!paused) loadGradient();
 };
 sync();
 
 // Move the waterPlane with the pointer, including on the local fallback.
 for (const section of document.querySelectorAll(".hero, .end")) {
+  if (!(section instanceof HTMLElement)) continue;
   const center = () => {
     section.style.removeProperty("--water-x");
     section.style.removeProperty("--water-y");
@@ -47,7 +51,7 @@ for (const section of document.querySelectorAll(".hero, .end")) {
 
 // Keep the whole page operable if animation APIs are missing.
 const sections = document.querySelectorAll(
-  ".heading, .app, .steps > *, .section > h2, .faq details, .end .btn",
+  ".call-preview, .heading, .app, .steps > *, .section > h2, .faq details, .end .btn",
 );
 if ("IntersectionObserver" in window) {
   const reveals = new IntersectionObserver(
@@ -66,11 +70,13 @@ if ("IntersectionObserver" in window) {
   }
 }
 document.querySelectorAll(".meter").forEach((bar, j) => {
+  if (!(bar instanceof SVGElement)) return;
   bar.style.animationDelay = -j * 0.081 + "s";
   bar.style.animationDuration = 0.68 + Math.sin(j * 2) * 0.16 + "s";
 });
 // Highlight only the tile under a precise pointer.
 for (const tile of document.querySelectorAll(".features a,.steps > *, .app")) {
+  if (!(tile instanceof HTMLElement)) continue;
   tile.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch" || root.classList.contains("still")) return;
     const r = tile.getBoundingClientRect();
@@ -104,9 +110,15 @@ function supportsShader() {
   return !/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer);
 }
 function loadGradient() {
+  if (paused || !("IntersectionObserver" in window) || navigator["connection"]?.saveData) return;
+  const bundle = "./gradient.js";
   if (supportsShader())
-    import("./gradient.js").catch(() =>
+    import(bundle).catch(() =>
       console.warn("Using the local waterPlane fallback."),
     );
 }
-loadGradient();
+reduced.addEventListener?.("change", ({ matches }) => {
+  if (matches) { paused = true; sync(); }
+});
+if ("requestIdleCallback" in window) requestIdleCallback(loadGradient, { timeout: 2500 });
+else setTimeout(loadGradient, 500);

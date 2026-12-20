@@ -44,7 +44,9 @@ chmodSync(dbDirectory, 0o700);
 
 const app = makeServer(dbFile, cfg);
 app.listen(0, '127.0.0.1', () => {
-  const appPort = app.address().port;
+  const address = app.address();
+  if (!address || typeof address === 'string') throw new Error('Loopback listener unavailable');
+  const appPort = address.port;
   const edge = createServer({ maxHeaderSize: 8192, requestTimeout: 15000, headersTimeout: 10000 }, (req, res) => {
     const host = req.headers.host;
     if (req.method === 'GET' && req.url === '/health' && (host === 'healthcheck.railway.app' || host === cfg.origin.host)) {

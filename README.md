@@ -7,6 +7,14 @@ Open the extracted **aikra.io** folder directly in Antigravity. Select the folde
 
 Visit http://localhost:3000. Use npm run dev for server watch mode. Set HOST=127.0.0.1 for loopback-only access. PORT defaults to 3000.
 
+## Vercel
+
+Run `npm ci --include=dev --ignore-scripts` then `npm run build:vercel` on Node 24. The production build compiles the shader, renders seven routes and copies public assets to dist. Vercel serves the pages and runs api/demos.js. The function validates submissions and forwards only four fields to the existing Railway service. Its in-memory throttle is per instance. Railway also enforces its own limits and may see several users sharing one egress IP.
+
+Keep the encryption key, MFA credentials, database and session management on Railway. The /admin link redirects there. Vercel needs no application secrets. Test using synthetic details only. Neither the dialer nor the form places calls, books appointments or sends email.
+
+After publishing, run `node components/smoke.mjs https://YOUR-PRODUCTION-DOMAIN` with the canonical HTTPS URL from the Vercel project. This checks the seven routes, static assets, admin redirect, Railway health and form validation with an empty payload that cannot save a request.
+
 ## Explore the preview
 
 Open Try the dialer, choose a mode and start a sample call. Pick an objection, end the call and save a result. Analytics reflects the current tab's session. Try a Do not call result and return to the dialer to see the suppression. Reset demo clears the session. None of this uses real phone numbers, AI, contact uploads, microphone access or messaging.
@@ -22,17 +30,17 @@ The demo request API accepts sample data. It stores the first submission per ema
 - server.js handles static assets, routing and the demo API. db.js manages SQLite.
 - server.test.js exercises the service against a temporary database.
 
-The layout takes inspiration from the public Arion Framer template. The background uses ShaderGradient’s waterPlane preset. Inter and Lucide licenses are included. The three sample avatars are from i.pravatar.cc (12, 32, 44). Replace these placeholders with cleared brand assets before launch.
+The layout takes inspiration from the public Arion Framer template. The background uses ShaderGradient’s waterPlane preset. Inter and Lucide licenses are included. Fictional contacts use initials.
 
 ## Before production
 
-Decide the legal entity, domain, market, contact channel, approved product claims and pricing. Replace preview language. Configure TLS, persistent private storage, encrypted backups, retention, access controls, per-user throttling, privacy and abuse review, calendar integration and transactional email. The preview uses a process-wide rate limit and UTC date floor. Review provider terms and jurisdiction-specific calling rules before live calling. No live compliance checks are implemented.
+Decide the legal entity, domain, market, contact channel, approved product claims and pricing. Replace preview language. Configure TLS, persistent private storage, encrypted backups, retention, access controls, per-user throttling, privacy and abuse review, calendar integration and transactional email. The server applies per-client and global limits and a UTC date floor. Review provider terms and jurisdiction-specific calling rules before live calling. No live compliance checks are implemented.
 
 ## Motion and illustrations
 
 The hero and closing banner use the supplied waterPlane settings in components/background.js. ShaderGradient, Three.js, React and React Three Fiber are bundled in public/gradient.js. City lighting is local in public/city.hdr from https://ruucm.github.io/shadergradient/ui@0.0.0/assets/hdr/city.hdr.
 
-Playback uses the 10 fps preset while the section is visible. Both the shader and its local fallback drift and respond to pointer movement. The hero control pauses both sections. On software-rendered or WebGL2-disabled devices, a local frame of the preset moves using CSS. The background starts playing by default, including when the browser reduces other page animations, and the pause preference is saved locally. The project includes the compiled bundle. To rebuild after editing the component, run npm ci then npm run build.
+Playback uses the 10 fps preset while the section is visible. Both the shader and its local fallback drift and respond to pointer movement. The hero control pauses both sections. On software-rendered or WebGL2-disabled devices, a local frame of the preset moves using CSS. The background respects reduced motion by default. The pause preference is saved locally. The project includes the compiled bundle. To rebuild after editing the component, run npm ci then npm run build.
 
 ## Security hardening and lead administration
 

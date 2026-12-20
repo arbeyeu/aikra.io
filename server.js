@@ -4,10 +4,9 @@ import { readFileSync, lstatSync } from 'node:fs';
 import { randomUUID, randomBytes, createHmac } from 'node:crypto';
 import { database, storeRequest, listRequests, restrictRequests } from './db.js';
 import { page } from './pages.js';
-import { administrator, audit, clientIP, config, exactFields, hash, HttpError, limiter, readJSON, sameOrigin } from './security.js';
+import { administrator, audit, clientIP, config, validateDemo, hash, HttpError, limiter, readJSON, sameOrigin } from './security.js';
 
 const files = new Map(Object.entries({
-  '12.jpg': 'image/jpeg', '32.jpg': 'image/jpeg', '44.jpg': 'image/jpeg',
   'a.svg': 'image/svg+xml', 'a-dark.svg': 'image/svg+xml', 'icons.svg': 'image/svg+xml',
   'app.js': 'text/javascript', 'shared.js': 'text/javascript', 'motion.js': 'text/javascript', 'gradient.js': 'text/javascript', 'admin.js': 'text/javascript',
   'style.css': 'text/css', 'motion.css': 'text/css', 'admin.css': 'text/css',
@@ -65,15 +64,8 @@ export function makeServer(file, cfg = config()) {
         method('POST'); checkOrigin(); throttle('demo', 15, 60000);
         if (!globalRate('demo', 300, 60000)) throw new HttpError(429, 'Please wait before retrying.');
         const data = await readJSON(req);
-        if (!exactFields(data, ['name', 'email', 'size', 'date'])) throw new HttpError(400, 'Complete all fields.');
-        const name = data.name.trim().normalize('NFC'), email = data.email.trim().toLowerCase(), { size, date } = data;
-        if (/[<>]/.test(name) || /(?:union\s+select|or\s+1=1|<script)/i.test(email)) event('potential_injection', 400);
-        if (name.length < 2 || name.length > 80 || /[\p{Cc}\p{Cf}<>]/u.test(name)) throw new HttpError(400, 'Enter your full name.');
-        if (email.length > 180 || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email) || email.includes('..')) throw new HttpError(400, 'Enter a valid work email.');
-        if (!['1–5', '6–20', '21–50', '51+'].includes(size)) throw new HttpError(400, 'Choose a team size.');
-        const day = Date.parse(date);
-        if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date || date < new Date().toISOString().slice(0, 10)) throw new HttpError(400, 'Choose a valid upcoming date.');
-        const result = storeRequest(db, cfg.dataKey, { id: randomUUID(), name, email, size, date });
+        const fields = validateDemo(data, () => event('potential_injection', 400));
+        const result = storeRequest(db, cfg.dataKey, { id: randomUUID(), ...fields });
         event(result.changes ? 'demo_saved' : 'demo_duplicate', 200);
         return json(200, { accepted: true });
       }
@@ -96,6 +88,11 @@ export function makeServer(file, cfg = config()) {
       method('GET', 'HEAD');
       if (path === '/admin' || path === '/admin/') return reply(200, 'text/html; charset=utf-8', adminPage);
       if (path === '/.well-known/security.txt' && cfg.contact) return reply(200, 'text/plain; charset=utf-8', `Contact: ${cfg.contact}\nExpires: ${new Date(Date.now() + 30 * 86400000).toISOString()}\nPreferred-Languages: en\nCanonical: ${cfg.origin?.origin || 'http://localhost:3000'}/.well-known/security.txt\n`);
+      // Older checked-in shader bundles preload two unused lighting presets.
+      if (path === '/dawn.hdr' || path === '/lobby.hdr') {
+        res.writeHead(307, { Location: '/city.hdr' });
+        return res.end();
+      }
       if (files.has(path)) {
         res.setHeader('Cache-Control', 'public, max-age=3600');
         return reply(200, files.get(path), assetData.get(path));

@@ -1,9 +1,9 @@
-﻿const login = document.querySelector('#login');
-const leads = document.querySelector('#leads');
+﻿const login = /** @type {HTMLFormElement} */ (document.getElementById('login'));
+const leads = /** @type {HTMLElement} */ (document.getElementById('leads'));
 const status = document.querySelector('#status');
 const tbody = document.querySelector('tbody');
-const previous = document.querySelector('#previous');
-const next = document.querySelector('#next');
+const previous = /** @type {HTMLButtonElement} */ (document.getElementById('previous'));
+const next = /** @type {HTMLButtonElement} */ (document.getElementById('next'));
 let offset = 0;
 let generation = 0;
 let lockTimer;
@@ -72,10 +72,10 @@ login.addEventListener('submit', async event => {
     button.disabled = false;
   }
 });
-document.querySelector('#refresh').onclick = () => load();
+document.getElementById('refresh').onclick = () => load();
 previous.onclick = () => { offset = Math.max(0, offset - 100); load(); };
 next.onclick = () => { offset += 100; load(); };
-document.querySelector('#logout').onclick = async () => {
+document.getElementById('logout').onclick = async () => {
   lock('Signing out…');
   try {
     const response = await fetch('/api/admin/logout', { method: 'POST' });

@@ -21,7 +21,7 @@ export function config(env = process.env) {
   if (origin && (origin.origin !== env.AIKRA_ORIGIN || !['http:', 'https:'].includes(origin.protocol))) throw new Error('AIKRA_ORIGIN must be an exact HTTP(S) origin');
   const secure = origin?.protocol === 'https:';
   const proxy = env.AIKRA_TRUST_PROXY === '1';
-  const tls = env.AIKRA_TLS_CERT && env.AIKRA_TLS_KEY ? { cert: readFileSync(env.AIKRA_TLS_CERT), key: readFileSync(env.AIKRA_TLS_KEY), minVersion: 'TLSv1.2' } : null;
+  const tls = env.AIKRA_TLS_CERT && env.AIKRA_TLS_KEY ? { cert: readFileSync(env.AIKRA_TLS_CERT), key: readFileSync(env.AIKRA_TLS_KEY), minVersion: /** @type {const} */ ('TLSv1.2') } : null;
   if (Boolean(env.AIKRA_TLS_CERT) !== Boolean(env.AIKRA_TLS_KEY) || (tls && !secure) || (proxy && !secure)) throw new Error('Invalid HTTPS configuration');
   const host = env.HOST || '127.0.0.1';
   if (proxy && !['127.0.0.1', '::1'].includes(host)) throw new Error('Trusted proxy requires a loopback bind');
@@ -123,4 +123,16 @@ export function administrator(cfg) {
     },
     logout(req, res) { sessions.delete(tokenHash(req)); res.setHeader('Set-Cookie', cookie('', 0)); },
   };
+}
+
+export function validateDemo(data, onSuspicious = () => {}) {
+  if (!exactFields(data, ['name', 'email', 'size', 'date'])) throw new HttpError(400, 'Complete all fields.');
+  const name = data.name.trim().normalize('NFC'), email = data.email.trim().toLowerCase(), { size, date } = data;
+  if (/[<>]/.test(name) || /(?:union\s+select|or\s+1=1|<script)/i.test(email)) onSuspicious();
+  if (name.length < 2 || name.length > 80 || /[\p{Cc}\p{Cf}<>]/u.test(name)) throw new HttpError(400, 'Enter your full name.');
+  if (email.length > 180 || email.startsWith('.') || email.includes('.@') || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email) || email.includes('..')) throw new HttpError(400, 'Enter a valid work email.');
+  if (!['1–5', '6–20', '21–50', '51+'].includes(size)) throw new HttpError(400, 'Choose a team size.');
+  const day = Date.parse(date);
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date || date < new Date().toISOString().slice(0, 10)) throw new HttpError(400, 'Choose a valid upcoming date.');
+  return { name, email, size, date };
 }

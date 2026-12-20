@@ -26,7 +26,7 @@ export function database(file, keyValue = process.env.AIKRA_DATA_KEY, migrate = 
       CREATE TABLE IF NOT EXISTS security_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
     const marker = db.prepare("SELECT value FROM security_meta WHERE key='encryption'").get();
     if (marker) {
-      if (!key || open(key, Buffer.from(marker.value, 'base64'), 'aikra-key-check').toString() !== 'aikra-v1') throw new Error('Database encryption key required or invalid');
+      if (!key || typeof marker.value !== 'string' || open(key, Buffer.from(marker.value, 'base64'), 'aikra-key-check').toString() !== 'aikra-v1') throw new Error('Database encryption key required or invalid');
     } else if (key) {
       const count = db.prepare('SELECT count(*) AS n FROM requests').get().n;
       if (count && !migrate) throw new Error('Existing plaintext database requires explicit encrypted migration; see SECURITY documentation');

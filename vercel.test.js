@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { POST } from './api/demos.js';
+import { page, pagePaths } from './pages.js';
+import { tools } from './public/shared.js';
+import { readFileSync } from 'node:fs';
+
+const origin = 'https://example.test';
+const demo = { name: ' Person Example ', email: 'TEST@example.com', size: '1–5', date: '2099-02-28' };
+const send = (body, headers = {}) => POST(new Request(origin + '/api/demos', {
+  method: 'POST', body, headers: { 'content-type': 'application/json', origin, ...headers },
+}));
+
+test('Vercel rejects malformed or cross-site requests before forwarding', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', () => { throw Error('Unexpected fetch'); });
+  for (const [body, headers, status] of [
+    ['{}', { origin: 'https://other.test' }, 403],
+    ['{}', { 'sec-fetch-site': 'cross-site' }, 403],
+    ['{}', { 'content-type': 'text/plain' }, 415],
+    ['{}', { 'content-encoding': 'gzip' }, 415],
+    ['{}', { 'content-length': '4097' }, 413],
+    ['é'.repeat(2049), {}, 413],
+    ['{', {}, 400],
+    [JSON.stringify({ ...demo, date: '2099-02-29' }), {}, 400],
+    [JSON.stringify({ ...demo, extra: 'x' }), {}, 400],
+    [JSON.stringify({ ...demo, email: 'bad.@example.com' }), {}, 400],
+  ]) assert.equal((await send(body, headers)).status, status);
+  assert.equal(upstream.mock.callCount(), 0);
+});
+
+test('Vercel only forwards validated fields and requires an explicit acceptance', async t => {
+  const results = [
+    Response.json({ accepted: true, private: 'filtered' }),
+    Response.json({ error: 'filtered' }),
+    new Response('offline', { status: 503 }),
+    Response.json({}, { status: 429 }),
+  ];
+  const upstream = t.mock.method(globalThis, 'fetch', async () => results.shift());
+  const book = () => send(JSON.stringify(demo), { 'x-real-ip': '192.0.2.1', cookie: 'example=test' });
+  const answer = await book();
+  assert.equal(answer.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await answer.json(), { accepted: true });
+  const [url, options] = upstream.mock.calls[0].arguments;
+  assert.equal(url, 'https://aikra-production.up.railway.app/api/demos');
+  assert.equal(options.redirect, 'error');
+  assert.deepEqual(Object.keys(options.headers), ['Content-Type', 'Origin']);
+  assert.deepEqual(JSON.parse(options.body), { ...demo, name: 'Person Example', email: 'test@example.com' });
+  for (const status of [502, 502, 429, 502]) {
+    const response = await book();
+    assert.equal(response.status, status);
+    assert.doesNotMatch(await response.text(), /filtered|offline/);
+  }
+});
+
+test('Vercel limits bursts per client', async () => {
+  const attempt = ip => send('{}', { 'x-real-ip': ip });
+  for (let i = 0; i < 10; i++) assert.equal((await attempt('192.0.2.2')).status, 400);
+  const response = await attempt('192.0.2.2');
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('retry-after'), '60');
+  assert.equal((await attempt('192.0.2.3')).status, 400);
+});
+
+test('all public routes, icons and workspace links resolve', () => {
+  const icons = readFileSync('public/icons.svg', 'utf8');
+  const anchors = new Set(['content', 'workspace', ...tools.map(tool => tool[2])]);
+  assert.equal(pagePaths.length, 7);
+  for (const path of pagePaths) {
+    const html = page(path);
+    for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      const url = new URL(href, origin + path);
+      assert.ok(pagePaths.includes(url.pathname), href);
+      if (url.hash) assert.ok(anchors.has(url.hash.slice(1)), href);
+    }
+    for (const [, icon] of html.matchAll(/icons\.svg#([^"]+)"/g)) assert.ok(icons.includes('id="' + icon + '"'), icon);
+    assert.match(html, /<form method="post" action="\/api\/demos">/);
+  }
+});

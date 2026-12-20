@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { ShaderGradientCanvas, ShaderGradient } from "@shadergradient/react";
 import { useThree } from "@react-three/fiber";
-const preset = {
+const preset = /** @type {const} */ ({
   animate: "on",
   axesHelper: "off",
   bgColor1: "#000000",
@@ -44,7 +44,7 @@ const preset = {
   uStrength: 1.5,
   uTime: 8,
   wireframe: false,
-};
+});
 function Playback({ host }) {
   const setFrameloop = useThree((s) => s.setFrameloop);
   const invalidate = useThree((s) => s.invalidate);
@@ -106,13 +106,13 @@ function mount(section) {
         pixelDensity: preset.pixelDensity,
         pointerEvents: "none",
         lazyLoad: false,
+        children: h(
+          React.Suspense,
+          { fallback: null },
+          h(ShaderGradient, preset),
+          h(Playback, { host }),
+        ),
       },
-      h(
-        React.Suspense,
-        { fallback: null },
-        h(ShaderGradient, preset),
-        h(Playback, { host }),
-      ),
     ),
   );
 }
