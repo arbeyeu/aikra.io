@@ -187,7 +187,7 @@ const faq = [
 ];
 function home() {
   return `<section class="hero">
- <div class="intro"><h1>The AI dialer for<br>outbound sales</h1>
+ <div class="intro"><h1>The AI dialer for <br>outbound and <br>inbound sales</h1>
  <p>Try parallel dialing, get guidance during a call and plan your follow-up in one interactive preview.</p>
  <div class="actions">${book}<a class="btn glass" href="#workspace">${i("circle-play")} Try the dialer</a></div></div>
  <a class="call-preview" href="#ai">
@@ -242,7 +242,7 @@ export function page(path) {
   const current = details[path.slice(1)];
   if (path !== "/" && !Object.hasOwn(details, path.slice(1))) return null;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
- <title>${current ? current[0] + " | Aikra" : "Aikra — AI dialer for outbound sales"}</title>
+ <title>${current ? current[0] + " | Aikra" : "Aikra — AI dialer for outbound and inbound sales"}</title>
  <meta name="description" content="${current?.[2] ?? "Try Aikra’s interactive sales dialer preview. Explore parallel calling, AI coaching and automated follow-ups."}">
  <meta name="theme-color" content="#080808"><link rel="icon" href="/a.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="preload" as="image" href="/night.webp"><link rel="stylesheet" href="/style.css?v=5"><link rel="stylesheet" href="/motion.css?v=5"><script type="module" src="/motion.js?v=5"></script><script type="module" src="/app.js?v=5"></script></head>
