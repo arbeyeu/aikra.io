@@ -355,19 +355,12 @@ form p {
   font-size: 13px;
 }
 .avatar {
-  display: grid;
-  place-items: center;
-  color: #e2ddff;
-  background: #383058;
-  font-size: 12px;
-  font-weight: 550;
+  object-fit: cover;
   flex-shrink: 0;
   width: 36px;
   height: 36px;
   border-radius: 50%;
 }
-.row:nth-child(2) .avatar { background: #173b38; color: #bdfbea; }
-.row:nth-child(3) .avatar { background: #473424; color: #ffe2be; }
 .row input {
   width: 20px;
   accent-color: #69daba;

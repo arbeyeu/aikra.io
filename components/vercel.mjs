@@ -21,6 +21,7 @@ for (const path of pagePaths) {
 }
 
 const assets = [
+  '12.jpg', '32.jpg', '44.jpg',
   'a.svg', 'a-dark.svg', 'icons.svg', 'inter.woff2',
   'app.js', 'shared.js', 'motion.js', 'style.css', 'motion.css', 'city.hdr', 'night.webp',
 ];

@@ -84,10 +84,11 @@ const panel = $("#panel");
 if (panel) setup();
 function setup() {
   const leads = [
-    ["Maya Ellis", "Evergreen", "ME"],
-    ["Noah Park", "Horizon", "NP"],
-    ["Isla Rose", "Fieldline", "IR"],
+    ["Maya Ellis", "Evergreen", "/32.jpg"],
+    ["Noah Park", "Horizon", "/12.jpg"],
+    ["Isla Rose", "Fieldline", "/44.jpg"],
   ];
+  const avatar = (src) => `<img class="avatar" src="${src}" alt="" width="36" height="36">`;
   const objections = [
     [
       "Price",
@@ -143,14 +144,14 @@ function setup() {
     const body = {
       dial: `<p>Select a mode and try a simulated call.</p>
  ${options("mode", ["Single", "Speed", "Parallel"], mode - 1)}
- <div class="rows">${leads.map(([name, company, initials], j) => `<div class="row"><b class="avatar" aria-hidden="true">${initials}</b><div>${name}<span>${company}</span></div><span>${blocked ? "Blocked" : j === 0 ? status : mode === 3 ? (live ? ["", "Released", "Voicemail"][j] : status) : mode === 2 ? "In queue" : "Idle"}</span></div>`).join("")}</div>
+ <div class="rows">${leads.map(([name, company, photo], j) => `<div class="row">${avatar(photo)}<div>${name}<span>${company}</span></div><span>${blocked ? "Blocked" : j === 0 ? status : mode === 3 ? (live ? ["", "Released", "Voicemail"][j] : status) : mode === 2 ? "In queue" : "Idle"}</span></div>`).join("")}</div>
  ${blocked ? btn("controls", "Review controls", "btn glass") : live ? btn("ai", "Open Copilot " + i("arrow-right"), "btn light") : btn("start", status === "Dialing…" ? "Cancel" : i("phone") + " Start dialing", "btn light")}`,
       ai: `${live ? "<div class='live'>" + i("audio-lines") + " Maya Ellis · Simulated call</div>" : ""}<p>Try a customer objection. The guidance is visible only to the rep.</p>${options(
         "pick",
         objections.map((a) => a[0]),
         choice,
       )}
- <div class="quote"><b class="avatar" aria-hidden="true">ME</b>“${speech}”</div><div class="suggest"><small>${i("sparkles")} Suggested response</small><h3>“${reply}”</h3><p>${hint}</p></div>
+ <div class="quote">${avatar(leads[0][2])}“${speech}”</div><div class="suggest"><small>${i("sparkles")} Suggested response</small><h3>“${reply}”</h3><p>${hint}</p></div>
  ${btn("end", live ? "End call & follow up" : "Try a follow-up", "btn light")}`,
       flow: `<p>Choose a result for Maya’s sample call.</p>${options("result", results, outcome)}
  <div class="suggest"><small>${i("workflow")} When · ${results[outcome]}</small><h3>${next[outcome]}</h3><p>${outcome === 2 ? "Maya will be suppressed in this session." : "Context · " + label + " — " + speech}</p></div>

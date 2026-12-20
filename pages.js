@@ -245,7 +245,7 @@ export function page(path) {
  <title>${current ? current[0] + " | Aikra" : "Aikra — AI dialer for outbound and inbound sales"}</title>
  <meta name="description" content="${current?.[2] ?? "Try Aikra’s interactive sales dialer preview. Explore parallel calling, AI coaching and automated follow-ups."}">
  <meta name="theme-color" content="#080808"><link rel="icon" href="/a.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="preload" as="image" href="/night.webp"><link rel="stylesheet" href="/style.css?v=5"><link rel="stylesheet" href="/motion.css?v=5"><script type="module" src="/motion.js?v=5"></script><script type="module" src="/app.js?v=5"></script></head>
+ <link rel="preload" as="image" href="/night.webp"><link rel="stylesheet" href="/style.css?v=6"><link rel="stylesheet" href="/motion.css?v=5"><script type="module" src="/motion.js?v=5"></script><script type="module" src="/app.js?v=6"></script></head>
  <body><a class="skip" href="#content">Skip to content</a><header>${brand}<nav id="mainnav" aria-label="Main">${links(path)}</nav>${book}<button class="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainnav">${i("menu")}</button></header><main id="content" tabindex="-1">
  ${current ? detail(current) : home()}
  <section class="section end"><h2>See Aikra in action</h2>${book}</section>

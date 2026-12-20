@@ -26,9 +26,10 @@ export async function checkProduction(address) {
     assert.match(markup, /<title>.*Aikra/);
     if (revision) assert.ok(markup.includes('name="revision" content="' + revision + '"'), 'Stale deployment at ' + path);
   }
-  for (const path of ['/style.css', '/app.js', '/motion.js', '/icons.svg', '/inter.woff2', '/gradient.js', '/city.hdr']) {
+  for (const path of ['/style.css', '/app.js', '/motion.js', '/icons.svg', '/inter.woff2', '/gradient.js', '/city.hdr', '/12.jpg', '/32.jpg', '/44.jpg']) {
     const file = await request(live + path, { method: 'HEAD' });
     assert.equal(file.status, 200, path);
+    if (path.endsWith('.jpg')) assert.match(file.headers.get('content-type') || '', /^image\/jpeg\b/, path);
   }
   const admin = await request(live + '/admin');
   assert.equal(admin.headers.get('location'), 'https://aikra-production.up.railway.app/admin');
