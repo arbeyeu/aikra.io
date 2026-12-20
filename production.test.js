@@ -9,7 +9,7 @@ const production = GITHUB_EVENT_NAME === 'push' && GITHUB_REF === 'refs/heads/ma
 
 test('the public site serves this revision on Vercel', { timeout: 180000, skip: !production }, async t => {
   let identified = false;
-  const origins = new Set(['https://aikra.vercel.app', 'https://aikraio.vercel.app']);
+  const origins = new Set(['https://aikraio.vercel.app']);
   const deployments = 'https://api.github.com/repos/arbeyeu/aikra.io/deployments';
   const get = url => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(6000) });
   // Check the alias and the production URL published by the Vercel GitHub app.
