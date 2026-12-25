@@ -1,38 +1,40 @@
-// Decorative diagrams follow the numbered steps on the home page.
-const trace = (path) =>
-  `<path d="${path}"/><path class="packet" d="${path}" pathLength="100"/>`;
-const node = (
-  x,
-  y,
-  name,
-) => `<circle cx="${x}" cy="${y}" r="21" fill="#0c1013"/>
-<svg x="${x - 10}" y="${y - 10}" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.6"><use href="/icons.svg#${name}"/></svg>`;
-const diagram = {
-  "01": () =>
-    [20, 65, 110]
-      .map(
-        (y) => `${trace("M25 " + y + " C133 " + y + " 115 65 220 65")}
- <circle cx="25" cy="${y}" r="14" fill="#0b1017"/><circle cx="25" cy="${y - 3}" r="3"/><path d="M19 ${y + 6}q6 -8 12 0"/>`,
-      )
-      .join("") +
-    '<circle class="echo" cx="220" cy="65" r="25"/>' +
-    node(220, 65, "phone"),
-  "02": () =>
-    Array.from({ length: 47 }, (_, j) => {
-      const h =
-        2 +
-        44 *
-          Math.pow(Math.sin((j * Math.PI) / 46), 1.4) *
-          (0.24 + 0.76 * Math.cos(j * 0.46) ** 2);
-      return `<path class="meter" d="M${10 + j * 5} ${65 - h}v${h * 2}" stroke-width="3"/>`;
-    }).join(""),
-  "03": () =>
-    trace("M30 65 H88 Q125 65 125 34 Q125 26 140 26 H218") +
-    trace("M88 65 Q125 65 125 96 Q125 104 140 104 H218") +
-    node(30, 65, "phone-forwarded") +
-    node(218, 26, "calendar-days") +
-    node(218, 104, "check-check"),
+import { icon } from "./public/shared.js";
+
+// Small editorial illustrations. Every example is static, including the waveform.
+const wave = Array.from({ length: 92 }, (_, index) => {
+  const x = index / 92;
+  const pulse = Math.sin(16 * x) ** 2 * (0.48 + 0.52 * Math.cos(79 * x) ** 2);
+  const h = 3 + (11 + 86 * pulse) * Math.sin(Math.PI * x);
+  return `<rect x="${index * 5}" y="${(50 - h / 2).toFixed(1)}" width="2.6" height="${h.toFixed(1)}" rx="1.3"/>`;
+}).join("");
+
+const examples = {
+  receptionist: `<svg class="wave" viewBox="0 0 458 100" fill="currentColor" aria-hidden="true">${wave}</svg>
+    <div class="paper"><b>${icon("calendar-days")} Site visit requested</b><span>Mira Chen · Saturday, 11 am</span>
+    <small>Needs staff confirmation</small></div>`,
+  "lead-generation": `<div class="paper records"><b>${icon("search")} Regional builders</b>
+    <div><strong>Alder Works</strong>Matches region · Review contact</div>
+    <div><strong>North Arch</strong>Outside region · Exclude</div>
+    <small>Source · builders.example/directory</small></div>`,
+  "email-automation": `<div class="paper letter"><b>${icon("send")} Draft for review</b>
+    <strong>Showroom plans</strong>
+    Hi Kai, you asked about the oak finish. Would a sample help before your design review on Friday?
+    <small>Awaiting approval · Unsent</small></div>`,
+  "operations-management": `<div class="paper report"><b>${icon("file-text")} Friday summary</b>
+    <span>${icon("check")} Site notes collected</span><span>${icon("check")} Estimates reconciled</span>
+    <span>${icon("clock-3")} Waiting for supplier dates</span><small>Next · Purchasing to follow up</small></div>`,
 };
-export function illustration(key) {
-  return `<svg class="diagram" aria-hidden="true" viewBox="0 0 250 130" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none">${diagram[key]()}</svg>`;
+
+export function illustration(slug) {
+  return `<figure class="art ${slug}"><figcaption>Illustrative example</figcaption>${examples[slug]}</figure>`;
+}
+
+// The same line motif changes shape through the four stages.
+export function contour(index) {
+  return `<svg class="contour" viewBox="0 0 152 100" fill="none" stroke="currentColor" aria-hidden="true">
+    ${Array.from({ length: 17 }, (_, n) => {
+      const angle = [0, n * 4, n * 8, n * 11.25][index];
+      const x = index === 3 ? 76 : 43 + 4 * n;
+      return `<ellipse cx="${x}" cy="50" rx="${index === 0 ? 9 : 19}" ry="${index === 0 ? 16 + n * 1.7 : 42}" transform="rotate(${angle} ${x} 50)"/>`;
+    }).join("")}</svg>`;
 }

@@ -11,12 +11,13 @@
     "dev": "node --watch server.js",
     "test": "node --test",
     "requests": "node requests.js",
-    "build": "node components/build.mjs",
+    "build": "node components/vercel.mjs",
     "build:vercel": "node components/vercel.mjs",
     "security:check": "node security/check.mjs",
     "security:monitor": "node security/monitor.mjs",
     "admin:provision": "node provision-admin.js",
-    "backup": "node backup.js"
+    "backup": "node backup.js",
+    "build:gradient": "node components/build.mjs"
   },
   "devDependencies": {
     "@react-three/fiber": "^9.8.2",

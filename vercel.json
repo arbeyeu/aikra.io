@@ -7,6 +7,11 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {"source":"/product","destination":"/#services","permanent":true},
+    {"source":"/ai-copilot","destination":"/#services","permanent":true},
+    {"source":"/teams","destination":"/#solutions","permanent":true},
+    {"source":"/calling-controls","destination":"/#process","permanent":true},
+    {"source":"/pricing","destination":"/#contact","permanent":true},
     {
       "source": "/admin",
       "destination": "https://aikra-production.up.railway.app/admin",

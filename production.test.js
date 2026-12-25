@@ -33,7 +33,7 @@ test('the public site serves this revision on Vercel', { timeout: 180000, skip: 
       if (attempt % 3 === 0) console.log('Production candidate', origin, page?.status);
       if (!page?.ok) continue;
       const html = await page.text();
-      if (html.includes('Aikra — AI dialer')) identified = true;
+      if (html.includes('Aikra — Managed AI employees')) identified = true;
       if (html.includes('name="revision" content="' + GITHUB_SHA + '"')) {
         await checkProduction(origin);
         return;

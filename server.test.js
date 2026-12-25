@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { database } from "./db.js";
-test("phase one pages and demo requests", async (t) => {
+test("marketing pages and demo requests", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "aikra-"));
   const path = join(dir, "test.db");
   const server = makeServer(path);
@@ -25,12 +25,19 @@ test("phase one pages and demo requests", async (t) => {
     "/calling-controls",
     "/ai-copilot",
     "/privacy",
+    "/sitemap.xml", "/robots.txt", "/terrain.webp", "/share.jpg",
+    "/receptionist", "/lead-generation", "/operations-management", "/email-automation",
     "/a.svg",
     "/app.js",
   ])
     assert.equal((await fetch(url + page)).status, 200);
   for (const path of ["/server.js", "/data/aikra.db", "/constructor"])
     assert.equal((await fetch(url + path)).status, 404);
+  for (const [path, hash] of Object.entries({ product: "services", teams: "solutions", pricing: "contact", "ai-copilot": "services", "calling-controls": "process" })) {
+    const response = await fetch(url + "/" + path, { redirect: "manual" });
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get("location"), "/#" + hash);
+  }
   const info = {
     name: "Alex Lee",
     email: "alex@example.com",

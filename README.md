@@ -1,46 +1,44 @@
-# Aikra.io • Phase 1
+# Aikra
 
-Open the extracted **aikra.io** folder directly in Antigravity. Select the folder that contains package.json. Use Node.js 24 LTS (24.13.0 or later). No package installs or API keys are needed.
+A marketing site for managed AI engineering services. The homepage links to four service pages and a privacy notice. All example people, records and workflows are fictional. Jessica is a reception service concept. There is no active agent, calling, email, CRM connection or appointment scheduling here.
 
-    npm test
+## Run locally
+
+Use Node 24.13 or later in the Node 24 series. The web server uses Node built-ins.
+
     npm start
+    npm test
+    npm run security:check
+    npm run build:vercel
 
-Visit http://localhost:3000. Use npm run dev for server watch mode. Set HOST=127.0.0.1 for loopback-only access. PORT defaults to 3000.
+Open http://127.0.0.1:3000. Use npm run dev to watch the server. The two build commands, npm run build and npm run build:vercel, produce the same static output in dist. The legacy shader is optional and unused by the website. Rebuilding it separately requires npm ci --include=dev --ignore-scripts and npm run build:gradient.
 
-## Vercel
+## Review and data boundaries
 
-Run `npm ci --include=dev --ignore-scripts` then `npm run build:vercel` on Node 24. The production build compiles the shader, renders seven routes and copies public assets to dist. Vercel serves the pages and runs api/demos.js. The function validates submissions and forwards only four fields to the existing Railway service. Its in-memory throttle is per instance. Railway also enforces its own limits and may see several users sharing one egress IP.
+- Test with synthetic data locally. The server tests use a temporary database. Vercel function tests mock the upstream service. The production smoke test runs only on a main push to the existing repository.
+- The preview uses the existing /api/demos route. A valid submission on Vercel reaches the real Railway request store. Do not submit preview tests there. Only name, email, team size and preferred date are accepted. Adding a service field requires a coordinated storage, admin, privacy and validation change on Railway first.
+- Successful submission means the request was accepted for review. Email and date identify duplicates. The first request is kept. There is no automatic invitation or confirmed appointment. The operator can review or remove records with the existing protected tools.
+- Keep secrets, encryption and administrator access on Railway. Vercel needs no application secrets. The per-instance proxy limit supplements upstream limits. Keep the public domain and existing project settings unchanged for review.
+- Before launch, verify the public privacy contact and retention process with the operator. Check Safari, preview redirects, the social image and the production canonical URL. Preview builds specify noindex. The new share image will only be available at the canonical domain after an approved production release.
 
-Keep the encryption key, MFA credentials, database and session management on Railway. The /admin link redirects there. Vercel needs no application secrets. Test using synthetic details only. Neither the dialer nor the form places calls, books appointments or sends email.
+## Design and maintenance
 
-After publishing, run `node components/smoke.mjs https://YOUR-PRODUCTION-DOMAIN` with the canonical HTTPS URL from the Vercel project. This checks the seven routes, static assets, admin redirect, Railway health and form validation with an empty payload that cannot save a request.
+Pages and metadata live in pages.js. The static illustrations in graphics.js use original SVG and HTML. The browser modules under public handle navigation, the consultation dialog and motion preferences. The server and vercel.json both map retired links to the relevant sections. Tests check the mappings together.
 
-## Explore the preview
+The original Aikra mark, Inter font (SIL OFL) and Lucide icons (ISC and included MIT attribution) remain. See licenses for notices. The terrain and social artwork were created for this redesign. No new packages, templates, external fonts or third-party scripts are loaded.
 
-Open Try the dialer, choose a mode and start a sample call. Pick an objection, end the call and save a result. Analytics reflects the current tab's session. Try a Do not call result and return to the dialer to see the suppression. Reset demo clears the session. None of this uses real phone numbers, AI, contact uploads, microphone access or messaging.
+Design references included [Cosmoq](https://cosmoq.framer.website/) for section pacing, [Lindy](https://www.lindy.ai/) for role discovery, [Relevance AI](https://relevanceai.com/workforce) for workflow steps and [11x](https://www.11x.ai/) for use cases. The examples show deliverables with a human decision point.
 
-The demo request API accepts sample data. It stores the first submission per email and preferred date in data/aikra.db. No outbound emails or calendar invites. Run npm run requests to list records locally or npm run requests -- delete REQUEST_ID to remove one. Never commit the database. Use sample data only.
+Reviewed upstream implementations, all MIT licensed. No upstream component code was imported.
 
-## Source map
+- [shadcn dialog](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/dialog.tsx) uses React and Radix. The existing native dialog handles focus and Escape without hydration.
+- [Magic UI bento](https://github.com/magicuidesign/magicui/blob/main/apps/www/registry/magicui/bento-grid.tsx) separates background and link layers. CSS Grid and a single semantic link per tile fit the server-rendered site.
+- [Motion](https://github.com/motiondivision/motion/blob/main/packages/framer-motion/src/utils/reduced-motion/use-reduced-motion.ts) responds to system preferences. CSS and matchMedia cover this small set of transitions.
+- [Liquid Glass](https://github.com/rdev/liquid-glass-react/blob/main/src/index.tsx) uses a shader displacement map. Its smaller maintenance history and uneven filter support favor CSS with an opaque fallback. Avoiding extra libraries keeps these visual effects independent of external release and security updates.
 
-- pages.js renders the seven marketing routes including pricing and privacy.
-- public/app.js runs the simulated workspace and form.
-- public/style.css contains responsive layout and motion.
-- public/a.svg and public/a-dark.svg are the original A symbol for dark and light backgrounds.
-- server.js handles static assets, routing and the demo API. db.js manages SQLite.
-- server.test.js exercises the service against a temporary database.
+## Future client work
 
-The layout takes inspiration from the public Arion Framer template. The background uses ShaderGradient’s waterPlane preset. Inter and Lucide licenses are included. Fictional contacts use initials.
-
-## Before production
-
-Decide the legal entity, domain, market, contact channel, approved product claims and pricing. Replace preview language. Configure TLS, persistent private storage, encrypted backups, retention, access controls, per-user throttling, privacy and abuse review, calendar integration and transactional email. The server applies per-client and global limits and a UTC date floor. Review provider terms and jurisdiction-specific calling rules before live calling. No live compliance checks are implemented.
-
-## Motion and illustrations
-
-The hero and closing banner use the supplied waterPlane settings in components/background.js. ShaderGradient, Three.js, React and React Three Fiber are bundled in public/gradient.js. City lighting is local in public/city.hdr from https://ruucm.github.io/shadergradient/ui@0.0.0/assets/hdr/city.hdr.
-
-Playback uses the 10 fps preset while the section is visible. Both the shader and its local fallback drift and respond to pointer movement. The hero control pauses both sections. On software-rendered or WebGL2-disabled devices, a local frame of the preset moves using CSS. The background respects reduced motion by default. The pause preference is saved locally. The project includes the compiled bundle. To rebuild after editing the component, run npm ci then npm run build.
+Keep each client implementation separate from this website. Isolate tenant knowledge, permissions and credentials. Agree on permitted tools, approvals and escalation rules before connecting a sandbox. Test idempotent queued actions, budget limits, failures and recovery with synthetic fixtures. Require approval before deployment and define audit, retention, monitoring and reporting responsibilities. Keep client calendars separate from consultation requests.
 
 ## Security hardening and lead administration
 

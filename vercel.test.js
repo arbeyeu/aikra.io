@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { POST } from './api/demos.js';
 import { page, pagePaths } from './pages.js';
-import { tools } from './public/shared.js';
+import { redirects, sitemap } from './pages.js';
 import { readFileSync } from 'node:fs';
 
 const origin = 'https://example.test';
@@ -61,16 +61,26 @@ test('Vercel limits bursts per client', async () => {
   assert.equal((await attempt('192.0.2.3')).status, 400);
 });
 
-test('all public routes, icons and workspace links resolve', () => {
+test('all public routes, icons and service links resolve', () => {
   const icons = readFileSync('public/icons.svg', 'utf8');
-  const anchors = new Set(['content', 'workspace', ...tools.map(tool => tool[2])]);
-  assert.equal(pagePaths.length, 7);
+  const routes = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects;
+  assert.equal(pagePaths.length, 6);
+  for (const [source, destination] of redirects) {
+    assert.ok(routes.some(r => r.source === source && r.destination === destination && r.permanent));
+    assert.ok(page('/').includes('id="' + destination.split('#')[1] + '"'));
+  }
   for (const path of pagePaths) {
     const html = page(path);
+    assert.ok(sitemap.includes('<loc>https://aikraio.vercel.app' + path + '</loc>'));
+    assert.ok(html.includes('rel="canonical" href="https://aikraio.vercel.app' + path + '"'));
+    assert.doesNotMatch(html, /dialer|pricing|copilot|calling seats|data-action=|<iframe/i);
+    assert.equal(html.match(/<h1>/g)?.length, 1);
     for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
       const url = new URL(href, origin + path);
+      if (url.href === 'https://aikraio.vercel.app/.well-known/security.txt') continue;
+      assert.equal(url.origin, origin);
       assert.ok(pagePaths.includes(url.pathname), href);
-      if (url.hash) assert.ok(anchors.has(url.hash.slice(1)), href);
+      if (url.hash) assert.ok(page(url.pathname).includes('id="' + url.hash.slice(1) + '"'), href);
     }
     for (const [, icon] of html.matchAll(/icons\.svg#([^"]+)"/g)) assert.ok(icons.includes('id="' + icon + '"'), icon);
     assert.match(html, /<form method="post" action="\/api\/demos">/);

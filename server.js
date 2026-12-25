@@ -3,7 +3,7 @@ import { createServer as httpsServer } from 'node:https';
 import { readFileSync, lstatSync } from 'node:fs';
 import { randomUUID, randomBytes, createHmac } from 'node:crypto';
 import { database, storeRequest, listRequests, restrictRequests } from './db.js';
-import { page } from './pages.js';
+import { page, redirects, robots, sitemap } from './pages.js';
 import { administrator, audit, clientIP, config, validateDemo, hash, HttpError, limiter, readJSON, sameOrigin } from './security.js';
 
 const files = new Map(Object.entries({
@@ -12,8 +12,9 @@ const files = new Map(Object.entries({
   'style.css': 'text/css', 'motion.css': 'text/css', 'admin.css': 'text/css',
   '12.jpg': 'image/jpeg', '32.jpg': 'image/jpeg', '44.jpg': 'image/jpeg',
   'city.hdr': 'application/octet-stream', 'inter.woff2': 'font/woff2', 'night.webp': 'image/webp',
+  'terrain.webp': 'image/webp', 'share.jpg': 'image/jpeg',
 }).map(([name, type]) => ['/' + name, type]));
-const adminPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo requests | Aikra</title><link rel="stylesheet" href="/admin.css"><script type="module" src="/admin.js"></script></head><body><main><header><a href="/">Aikra</a><h1>Demo requests</h1></header><form id="login" method="post" action="/api/admin/login"><h2>Administrator sign in</h2><label>Password<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label><label>Authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button>Sign in</button></form><p id="status" role="status"></p><section id="leads" hidden><div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div><div class="table"><table><thead><tr><th>Name</th><th>Email</th><th>Seats</th><th>Preferred date</th><th>Received (UTC)</th><th>Reference</th></tr></thead><tbody></tbody></table></div><div class="actions"><button id="previous">Previous</button><button id="next">Next</button></div></section></main></body></html>`;
+const adminPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo requests | Aikra</title><link rel="stylesheet" href="/admin.css"><script type="module" src="/admin.js"></script></head><body><main><header><a href="/">Aikra</a><h1>Demo requests</h1></header><form id="login" method="post" action="/api/admin/login"><h2>Administrator sign in</h2><label>Password<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label><label>Authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button>Sign in</button></form><p id="status" role="status"></p><section id="leads" hidden><div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div><div class="table"><table><thead><tr><th>Name</th><th>Email</th><th>Team size</th><th>Preferred date</th><th>Received (UTC)</th><th>Reference</th></tr></thead><tbody></tbody></table></div><div class="actions"><button id="previous">Previous</button><button id="next">Next</button></div></section></main></body></html>`;
 export function makeServer(file, cfg = config()) {
   const db = database(file, cfg.dataKey);
   restrictRequests(db, () => audit('database_policy_denied'));
@@ -98,7 +99,14 @@ export function makeServer(file, cfg = config()) {
         res.setHeader('Cache-Control', 'public, max-age=3600');
         return reply(200, files.get(path), assetData.get(path));
       }
-      const html = page(path.replace(/\/$/, '') || '/');
+      if (path === '/robots.txt') return reply(200, 'text/plain; charset=utf-8', robots);
+      if (path === '/sitemap.xml') return reply(200, 'application/xml; charset=utf-8', sitemap);
+      const route = path.replace(/\/$/, '') || '/';
+      if (redirects.has(route)) {
+        res.writeHead(308, { Location: redirects.get(route) });
+        return res.end();
+      }
+      const html = page(route);
       if (!html && (path.startsWith('/api/') || path.includes('.'))) event('unknown_route', 404);
       if (!html && path.startsWith('/api/admin/')) event('privilege_probe', 404);
       return reply(html ? 200 : 404, 'text/html; charset=utf-8', html || '<h1>Page not found</h1><a href="/">Return to Aikra</a>');
