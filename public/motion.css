@@ -1,19 +1,101 @@
+/* Scrolling stays native. Only the scene layers respond to the scroll position. */
+:root {
+  --settle: cubic-bezier(.19,1,.22,1);
+  --lift: 26px;
+}
+.hero h1 > :is(span,em) { display: inline-block }
+/* Keep keyboard focus visible at the destination, even for multi-screen sections. */
+:is(main, section)[tabindex="-1"]:focus-visible { outline: none }
+section[tabindex="-1"]:focus-visible .kicker,
+main:focus-visible h1 {
+  text-decoration: underline;
+  text-decoration-color: var(--lilac);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tile:is(:hover,:focus-within) { border-color: #a1a5ff77 }
+
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.still) { scroll-behavior: smooth }
-  html:not(.still) :is(.btn,.icon,.tile,.paper,.index a,nav a) {
-    transition: transform .32s var(--ease), color .25s, border-color .25s, box-shadow .28s;
+  html:not(.still,.gliding) { scroll-behavior: smooth }
+  html:not(.still) :is(.btn,.icon,.tile,.paper,.index a,nav a,summary,.motion-toggle) {
+    transition: transform .42s var(--ease), color .25s, border-color .25s, box-shadow .3s;
   }
-  html:not(.still) .intro>* { animation: rise .72s var(--ease) backwards }
-  html:not(.still) .intro h1 { animation-delay: 60ms }
-  html:not(.still) .intro p { animation-delay: 115ms }
-  html:not(.still) .intro .actions { animation-delay: 175ms }
-  html:not(.still) :is(details[open] p,dialog[open],#mainnav.open) { animation: rise .25s var(--ease) }
-  html:not(.still) .terrain { animation: breathe 15s ease-in-out infinite alternate; transform-origin: 50% 75% }
-  @media (hover:hover) and (pointer:fine) {
-    html:not(.still) .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 26px #8e96ff44 }
+  .entering header { animation: settle-nav .68s var(--settle) backwards }
+  .entering :is(.badge,.intro p,.intro .actions,.index,.detail .split,.privacy h1) {
+    animation: lift .85s var(--settle) backwards;
+  }
+  .entering .hero h1 > :is(span,em) { animation: word .9s var(--settle) 40ms backwards }
+  .entering .hero h1 > :nth-child(2) { animation-delay: 95ms }
+  .entering .hero h1 > :nth-child(4) { animation-delay: 150ms }
+  .entering .hero h1 > :nth-child(5) { animation-delay: 205ms }
+  .entering .hero h1 > em { animation-delay: 260ms }
+  .entering .intro p { animation-delay: 260ms }
+  .entering .intro .actions { animation-delay: 330ms }
+  .entering .index { animation-delay: 400ms }
+
+  /* Stagger only items sharing a row, so a phone never waits for a previous card. */
+  html:not(.still) .arrive:not(.end) {
+    animation: lift .78s var(--settle) var(--delay,0ms) backwards;
+  }
+  @media (min-width: 701px) {
+    .tile:nth-child(even) { --delay: 85ms }
+  }
+  @media (min-width: 541px) {
+    :is(.process li,.reasons article):nth-child(even) { --delay: 75ms }
+  }
+  @media (min-width: 1021px) {
+    :is(.process li,.reasons article):nth-child(3) { --delay: 150ms }
+    :is(.process li,.reasons article):nth-child(4) { --delay: 225ms }
+  }
+  html:not(.still) .arrive .contour {
+    animation: unfurl 1.05s var(--settle) var(--delay,0ms) backwards;
+  }
+  html:not(.still) .tile.arrive .art {
+    animation: lift .92s var(--settle) calc(var(--delay,0ms) + 100ms) backwards;
+  }
+  html:not(.still) .end.arrive > * {
+    animation: lift .85s var(--settle) backwards;
+  }
+  html:not(.still) .end.arrive .btn { animation-delay: 100ms }
+
+  html:not(.still) .terrain {
+    animation: breathe 15s ease-in-out infinite alternate;
+    transform-origin: 50% 75%;
+  }
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 100svh) {
+    html:not(.still) .terrain {
+      animation: breathe 15s ease-in-out infinite alternate, drift linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 100svh;
+    }
+    html:not(.still) #about p {
+      animation: illuminate linear both;
+      animation-timeline: view(block);
+      animation-range: entry 15% cover 46%;
+    }
+  }
+
+  html:not(.still) :is(details[open] p,dialog[open],#mainnav.open) {
+    --lift: 8px;
+    animation: lift .3s var(--ease);
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    html:not(.still) details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition: height .36s var(--ease), content-visibility .36s allow-discrete;
+    }
+    html:not(.still) details[open]::details-content { height: auto }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.still) .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 30px #8e96ff44 }
     html:not(.still) .btn:active { transform: scale(.97) }
-    html:not(.still) .tile:hover .paper { transform: translateY(-5px) }
-    html:not(.still) :is(.tile,.textlink):hover .icon { transform: translate(2px,-2px) }
+    html:not(.still) .btn:hover .icon { transform: translateX(3px) }
+    html:not(.still) .tile:hover { transform: translateY(-4px) }
+    html:not(.still) .tile:hover .paper { transform: translateY(-6px) }
+    html:not(.still) :is(.tile h3 a,.textlink,.socials a):hover .icon { transform: translate(3px,-3px) }
+    html:not(.still) .index a:hover .icon { transform: translateY(-3px) scale(1.08) }
     html:not(.still) .tile::before {
       content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
       background: radial-gradient(340px at var(--mx) var(--my), #9499fc1c, transparent);
@@ -22,9 +104,16 @@
     html:not(.still) .tile:hover::before { opacity: 1 }
   }
 }
-.tile:is(:hover,:focus-within) { border-color: #a1a5ff77 }
-@keyframes rise { from { opacity: 0; transform: translateY(11px) } }
+@media (max-width: 700px) {
+  :root { --lift: 15px }
+}
+@keyframes settle-nav { from { opacity: 0; transform: translateY(-10px) } }
+@keyframes word { from { opacity: 0; transform: translateY(.32em) } }
+@keyframes lift { from { opacity: 0; transform: translateY(var(--lift)) } }
+@keyframes unfurl { from { transform: rotate(-12deg) scale(.8) } }
 @keyframes breathe { to { transform: scale(1.04) translateY(-1%) } }
+@keyframes drift { from { translate: 0 0 } to { translate: 0 12% } }
+@keyframes illuminate { from { opacity: .68 } to { opacity: 1 } }
 @media (forced-colors: active) {
   em { -webkit-text-fill-color: currentColor }
   .terrain { display: none }

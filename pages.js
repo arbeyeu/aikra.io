@@ -87,7 +87,7 @@ function home() {
     <img class="terrain" src="/terrain.webp" width="1672" height="941" fetchpriority="high" alt="">
     <div class="intro">
       <div class="badge"><span class="bars" aria-hidden="true"></span>AI engineering services</div>
-      <h1>Your next<br>employee is <em>AI.</em></h1>
+      <h1><span>Your</span> <span>next</span><br><span>employee</span> <span>is</span> <em>AI.</em></h1>
       <p>We build and manage specialized AI employees that help businesses automate everyday work.</p>
       <div class="actions"><a class="btn light" href="#services">Explore Our Services ${i("arrow-right")}</a>
         <button class="btn glass" data-book>Book a Demo ${i("arrow-up-right")}</button></div>
@@ -192,9 +192,9 @@ export function page(path) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#04050b"><link rel="icon" href="/a.svg">
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/motion.css?v=7">
+  <link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/motion.css?v=9">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
-  ${path === "/" ? '<script type="module" src="/motion.js?v=7"></script>' : ""}<script type="module" src="/app.js?v=7"></script>
+  <script type="module" src="/motion.js?v=9"></script><script type="module" src="/app.js?v=7"></script>
 </head><body><a class="skip" href="#content">Skip to content</a>
   <header>${brand}<button class="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainnav">${i("menu")}</button>
     <nav id="mainnav" aria-label="Main">${links}</nav>${book}</header>
