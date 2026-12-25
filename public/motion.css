@@ -1,80 +1,52 @@
-/* Scrolling stays native. Only the scene layers respond to the scroll position. */
-:root {
-  --settle: cubic-bezier(.19,1,.22,1);
-  --lift: 26px;
-}
-.hero h1 > :is(span,em) { display: inline-block }
-/* Keep keyboard focus visible at the destination, even for multi-screen sections. */
-:is(main, section)[tabindex="-1"]:focus-visible { outline: none }
-section[tabindex="-1"]:focus-visible .kicker,
-main:focus-visible h1 {
-  text-decoration: underline;
-  text-decoration-color: var(--lilac);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
+.mask { display: block; overflow: clip; padding: .06em 0 .15em; margin: -.06em 0 -.15em }
+.mask + .mask { margin-top: -.2em }
+.mask > * { display: inline-block }
+:is(main,section,.role)[tabindex="-1"]:focus-visible { outline: none }
+:is(section,.role)[tabindex="-1"]:focus-visible :is(.kicker,h2),
+main:focus-visible h1 { text-decoration: underline var(--lilac) 2px; text-underline-offset: 6px }
 .tile:is(:hover,:focus-within) { border-color: #a1a5ff77 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root { --settle: cubic-bezier(.21,.82,.24,1); --lift: clamp(16px,2vw,30px) }
   html:not(.still,.gliding) { scroll-behavior: smooth }
-  html:not(.still) :is(.btn,.icon,.tile,.paper,.index a,nav a,summary,.motion-toggle) {
-    transition: transform .42s var(--ease), color .25s, border-color .25s, box-shadow .3s;
+  html:not(.still) :is(.btn,.icon,.tile,.index a,nav a,summary,.motion-toggle) {
+    transition: transform .38s var(--ease), color .25s, border-color .25s, box-shadow .3s;
   }
-  .entering header { animation: settle-nav .68s var(--settle) backwards }
-  .entering :is(.badge,.intro p,.intro .actions,.index,.detail .split,.privacy h1) {
-    animation: lift .85s var(--settle) backwards;
+  .entering header { animation: settle-nav .54s var(--settle) backwards }
+  .entering :where(.badge,.intro .actions,.index,.detail .split,.privacy h1,.catalog .heading,.catalog .role:first-of-type:not(.arrive)) {
+    animation: lift .65s var(--settle) backwards;
   }
-  .entering .hero h1 > :is(span,em) { animation: word .9s var(--settle) 40ms backwards }
-  .entering .hero h1 > :nth-child(2) { animation-delay: 95ms }
-  .entering .hero h1 > :nth-child(4) { animation-delay: 150ms }
-  .entering .hero h1 > :nth-child(5) { animation-delay: 205ms }
-  .entering .hero h1 > em { animation-delay: 260ms }
-  .entering .intro p { animation-delay: 260ms }
-  .entering .intro .actions { animation-delay: 330ms }
-  .entering .index { animation-delay: 400ms }
+  .entering .mask > * { animation: word .74s var(--settle) 60ms backwards }
+  .entering .mask > :nth-child(2) { animation-delay: 125ms }
+  .entering .mask + .mask > :first-child { animation-delay: 190ms }
+  .entering .mask + .mask > :nth-child(2) { animation-delay: 255ms }
+  .entering .mask > em { animation-delay: 320ms }
+  .entering .intro .actions { animation-delay: 410ms }
+  .entering .index { animation-delay: 480ms }
+  .entering .catalog .index { animation-delay: 90ms }
+  .entering .catalog .role:first-of-type:not(.arrive) { animation-delay: 160ms }
 
-  /* Stagger only items sharing a row, so a phone never waits for a previous card. */
-  html:not(.still) .arrive:not(.end) {
-    animation: lift .78s var(--settle) var(--delay,0ms) backwards;
+  .heading.arrive > *, .end.arrive > :where(:not(.wordmark)) { animation: lift .62s var(--settle) backwards }
+  :is(.heading,.end).arrive h2 { animation-delay: 60ms }
+  :is(.heading,.end).arrive p { animation-delay: 125ms }
+  .end.arrive .btn { animation-delay: 190ms }
+  :is(.tile,.role).arrive { animation: lift .68s var(--settle) var(--delay,60ms) backwards }
+  :is(.tile,.role).arrive .sculpture { animation: unfurl .75s var(--settle) calc(var(--delay,60ms) + 75ms) backwards }
+  .process li.arrive { animation: lift .62s var(--settle) backwards }
+  :is(.faq details,.notes article,.flows li,.principles article,.choices).arrive {
+    --lift: 16px; animation: lift .48s var(--settle) var(--delay,50ms) backwards;
   }
-  @media (min-width: 701px) {
-    .tile:nth-child(even) { --delay: 85ms }
+  .examples.arrive { animation: lift .64s var(--settle) 110ms backwards }
+  html:not(.still) .example[role="tabpanel"]:not([hidden]) > div { animation: slide .45s var(--settle) backwards }
+  html:not(.still) .example[role="tabpanel"]:not([hidden]) .art { animation: lift .5s var(--settle) 60ms backwards }
+  .wordmark.arrive strong { animation: lift .75s var(--settle) backwards }
+  .wordmark.arrive::after { animation: sweep 1.48s cubic-bezier(.37,.04,.25,1) 100ms backwards }
+  @media (min-width:701px) { .tile:nth-child(even) { --delay: 130ms } }
+  @media (min-width:541px) { .principles article:nth-child(even) { --delay: 110ms } }
+  @media (min-width:1021px) {
+    .principles article:nth-child(3) { --delay: 170ms }
+    .principles article:nth-child(4) { --delay: 230ms }
   }
-  @media (min-width: 541px) {
-    :is(.process li,.reasons article):nth-child(even) { --delay: 75ms }
-  }
-  @media (min-width: 1021px) {
-    :is(.process li,.reasons article):nth-child(3) { --delay: 150ms }
-    :is(.process li,.reasons article):nth-child(4) { --delay: 225ms }
-  }
-  html:not(.still) .arrive .contour {
-    animation: unfurl 1.05s var(--settle) var(--delay,0ms) backwards;
-  }
-  html:not(.still) .tile.arrive .art {
-    animation: lift .92s var(--settle) calc(var(--delay,0ms) + 100ms) backwards;
-  }
-  html:not(.still) .end.arrive > * {
-    animation: lift .85s var(--settle) backwards;
-  }
-  html:not(.still) .end.arrive .btn { animation-delay: 100ms }
-
-  html:not(.still) .terrain {
-    animation: breathe 15s ease-in-out infinite alternate;
-    transform-origin: 50% 75%;
-  }
-  @supports (animation-timeline: scroll()) and (animation-range: 0px 100svh) {
-    html:not(.still) .terrain {
-      animation: breathe 15s ease-in-out infinite alternate, drift linear both;
-      animation-timeline: auto, scroll(root block);
-      animation-range: normal, 0px 100svh;
-    }
-    html:not(.still) #about p {
-      animation: illuminate linear both;
-      animation-timeline: view(block);
-      animation-range: entry 15% cover 46%;
-    }
-  }
-
   html:not(.still) :is(details[open] p,dialog[open],#mainnav.open) {
     --lift: 8px;
     animation: lift .3s var(--ease);
@@ -93,28 +65,110 @@ main:focus-visible h1 {
     html:not(.still) .btn:active { transform: scale(.97) }
     html:not(.still) .btn:hover .icon { transform: translateX(3px) }
     html:not(.still) .tile:hover { transform: translateY(-4px) }
-    html:not(.still) .tile:hover .paper { transform: translateY(-6px) }
-    html:not(.still) :is(.tile h3 a,.textlink,.socials a):hover .icon { transform: translate(3px,-3px) }
-    html:not(.still) .index a:hover .icon { transform: translateY(-3px) scale(1.08) }
-    html:not(.still) .tile::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-      background: radial-gradient(340px at var(--mx) var(--my), #9499fc1c, transparent);
-      opacity: 0; transition: opacity .32s;
-    }
-    html:not(.still) .tile:hover::before { opacity: 1 }
   }
 }
-@media (max-width: 700px) {
-  :root { --lift: 15px }
+/* Named timelines keep each drawing tied to its own position on the page. */
+.ribbons { display: none }
+@supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
+  .scroll-art .terrain {
+    animation: drift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 100svh;
+  }
+  .scroll-art .ribbons {
+    display: block; pointer-events: none; position: absolute; z-index: -1;
+    bottom: 14%; left: -16%; width: 132%; height: 35%; overflow: visible;
+    animation: weave linear both;
+  }
+  .scroll-art .ribbons use:first-of-type { animation: cross-current linear both }
+  .scroll-art .ribbons, .scroll-art .ribbons use:first-of-type {
+    animation-timeline: scroll(root); animation-range: 0px 82svh;
+  }
+
+  .scroll-art .sculpture { view-timeline: --drawing block }
+  .scroll-art .sculpture svg { overflow: visible; animation: float linear both }
+  .scroll-art .strand { transform-origin: center; animation: var(--movement) linear both }
+  .scroll-art .strand:first-child { --side: -1 }
+  .scroll-art .strand:nth-child(2) { --side: 0 }
+  .scroll-art .strand:last-child { --side: 1 }
+  .receptionist { --movement: ripple }
+  .lead-generation { --movement: orbit }
+  .email-automation { --movement: fold }
+  .operations-management { --movement: stack }
+  .scroll-art .email-automation .strand { transform-origin: 464px 50px }
+  .scroll-art .sculpture svg, .scroll-art .strand {
+    animation-timeline: --drawing;
+    animation-range: cover 8% cover 92%;
+  }
+
+  .scroll-art .process ol { position: relative; view-timeline: --steps block }
+  .scroll-art .process ol::before {
+    content: ""; position: absolute; left: -1.5px; top: 8px; bottom: 0; width: 2px;
+    background: linear-gradient(#7871fc, #b1a5ff 88%, #faf5ff);
+    box-shadow: 0 0 12px #9885ff9c; transform-origin: top;
+    animation: trace linear both; animation-timeline: --steps;
+    animation-range: cover 24% cover 80%;
+  }
+  .scroll-art .process li { view-timeline: --step block }
+  .scroll-art .contour {
+    animation: turn linear both; animation-timeline: --step;
+    animation-range: cover 8% cover 73%;
+  }
+  .scroll-art .wordmark { view-timeline: --finale block }
+  .scroll-art .wordmark span {
+    animation: part linear both; animation-timeline: --finale;
+    animation-range: entry 0% entry 100%;
+  }
+  .scroll-art .wordmark span:last-child { --side: -1 }
 }
+@keyframes weave {
+  0% { opacity: 0; transform: translate(-7%, 6%) }
+  35% { opacity: .65 }
+  78% { opacity: .5 }
+  100% { opacity: 0; transform: translate(7%, 26%) }
+}
+@keyframes cross-current { to { transform: translate(-16%, -22%) scaleX(1.15) } }
+@keyframes ripple {
+  from { transform: translateX(calc(var(--side) * -7%)) scaleY(.65) }
+  50% { transform: none }
+  to { transform: translateX(calc(var(--side) * 6%)) scaleY(1.12) }
+}
+@keyframes orbit {
+  from { transform: rotate(calc(-36deg + var(--side) * 26deg)) }
+  to { transform: rotate(calc(36deg - var(--side) * 26deg)) }
+}
+@keyframes fold {
+  from { transform: rotate(calc(10deg + var(--side) * 13deg)) }
+  to { transform: rotate(calc(-10deg - var(--side) * 13deg)) }
+}
+@keyframes stack {
+  from { transform: translate(calc(var(--side) * 6%), calc(var(--side) * 9%)) }
+  54% { transform: none }
+  to { transform: translate(calc(var(--side) * -4%), calc(var(--side) * 7%)) }
+}
+@keyframes trace { from { transform: scaleY(0) } }
+@keyframes turn { from { rotate: -38deg; scale: .78 } to { rotate: 16deg; scale: 1.06 } }
+@keyframes part { from { translate: calc(var(--side, 1) * 8%) 0 } to { translate: 0 0 } }
+
 @keyframes settle-nav { from { opacity: 0; transform: translateY(-10px) } }
-@keyframes word { from { opacity: 0; transform: translateY(.32em) } }
+@keyframes word {
+  from { opacity: 0; filter: blur(9px); transform: translateY(80%) }
+  60% { opacity: 1; filter: blur(1px) }
+  to { filter: blur(0); transform: none }
+}
 @keyframes lift { from { opacity: 0; transform: translateY(var(--lift)) } }
-@keyframes unfurl { from { transform: rotate(-12deg) scale(.8) } }
-@keyframes breathe { to { transform: scale(1.04) translateY(-1%) } }
-@keyframes drift { from { translate: 0 0 } to { translate: 0 12% } }
-@keyframes illuminate { from { opacity: .68 } to { opacity: 1 } }
+@keyframes unfurl { from { opacity: 0; transform: rotate(-6deg) scale(.88) } }
+@keyframes slide { from { opacity: 0; transform: translateX(22px) } }
+@keyframes float { from { transform: translateY(6%) scale(.94) } to { transform: translateY(-6%) scale(1.035) } }
+@keyframes drift { to { transform: translateY(10%) } }
+@keyframes sweep {
+  from { opacity: 0; transform: translateX(-48%) rotate(-9deg) }
+  42% { opacity: 1 }
+  to { transform: translateX(19%) rotate(-9deg) }
+}
 @media (forced-colors: active) {
   em { -webkit-text-fill-color: currentColor }
+  .wordmark strong { color: CanvasText }
+  .choices [aria-selected="true"] { outline: 2px solid Highlight }
   .terrain { display: none }
 }

@@ -20,7 +20,7 @@ test("marketing pages and demo requests", async (t) => {
   for (const page of [
     "/",
     "/product",
-    "/pricing",
+    "/services",
     "/teams",
     "/calling-controls",
     "/ai-copilot",
@@ -31,12 +31,12 @@ test("marketing pages and demo requests", async (t) => {
     "/app.js",
   ])
     assert.equal((await fetch(url + page)).status, 200);
-  for (const path of ["/server.js", "/data/aikra.db", "/constructor"])
+  for (const path of ["/pricing", "/server.js", "/data/aikra.db", "/constructor"])
     assert.equal((await fetch(url + path)).status, 404);
-  for (const [path, hash] of Object.entries({ product: "services", teams: "solutions", pricing: "contact", "ai-copilot": "services", "calling-controls": "process" })) {
+  for (const [path, destination] of Object.entries({ product: "/services", teams: "/#solutions", "ai-copilot": "/services", "calling-controls": "/#process" })) {
     const response = await fetch(url + "/" + path, { redirect: "manual" });
     assert.equal(response.status, 308);
-    assert.equal(response.headers.get("location"), "/#" + hash);
+    assert.equal(response.headers.get("location"), destination);
   }
   const info = {
     name: "Alex Lee",

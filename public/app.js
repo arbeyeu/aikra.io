@@ -21,6 +21,44 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("click", (event) => {
   if (toggle.getAttribute("aria-expanded") === "true" && event.target instanceof Element && !event.target.closest("header")) menu(false);
 });
+
+// Keep all examples readable when scripting is unavailable.
+const choices = document.querySelector(".choices");
+if (choices) {
+  const tabs = Array.from(choices.querySelectorAll("button"));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+  function select(index) {
+    tabs.forEach((tab, j) => {
+      tab.tabIndex = j === index ? 0 : -1;
+      tab.setAttribute("aria-selected", String(j === index));
+      panels[j].hidden = j !== index;
+    });
+  }
+  choices.setAttribute("role", "tablist");
+  choices.setAttribute("aria-label", "Solution examples");
+  tabs.forEach((tab, j) => {
+    tab.setAttribute("role", "tab");
+    panels[j].setAttribute("role", "tabpanel");
+    panels[j].setAttribute("aria-labelledby", tab.id);
+    panels[j].tabIndex = 0;
+    tab.onclick = () => select(j);
+    tab.onkeydown = event => {
+      const keys = {
+        ArrowRight: (j + 1) % tabs.length,
+        ArrowLeft: (j + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      if (!Object.hasOwn(keys, event.key)) return;
+      event.preventDefault();
+      select(keys[event.key]);
+      tabs[keys[event.key]].focus();
+    };
+  });
+  select(0);
+  choices.hidden = false;
+}
+
 const dialog = document.querySelector("dialog");
 const form = document.querySelector("form");
 const localDay = (d) =>

@@ -1,11 +1,11 @@
-import { contour, illustration } from "./graphics.js";
+import { contour, illustration, ribbons, sculpture } from "./graphics.js";
 import { icon as i } from "./public/shared.js";
 
 const site = "https://aikraio.vercel.app";
 const brand = '<a class="brand" href="/" aria-label="Aikra home"><img alt="" width="40" height="36" src="/a.svg">Aikra</a>';
 const book = `<button class="btn light" data-book>Book a Demo ${i("arrow-up-right")}</button>`;
-const nav = [["Services", "services"], ["How It Works", "process"], ["Solutions", "solutions"], ["About", "about"]];
-const links = nav.map(([label, id]) => `<a href="/#${id}">${label}</a>`).join("");
+const nav = [["Services", "/services"], ["How It Works", "/#process"], ["Solutions", "/#solutions"], ["About", "/#about"]];
+const links = nav.map(([label, href]) => `<a href="${href}">${label}</a>`).join("");
 const label = text => `<div class="kicker">${text}</div>`;
 const services = [
   {
@@ -19,7 +19,7 @@ const services = [
     measure: "Review the share of enquiries with complete handoff notes and which questions went unanswered.",
   },
   {
-    slug: "lead-generation", title: "AI Lead Generation", icon: "search", short: "Lead generation",
+    slug: "lead-generation", title: "AI Lead Research", icon: "search", short: "Lead research",
     summary: "Replace scattered prospect research with a CRM-ready shortlist. Each entry includes the reason it fits and the sources your team can check.",
     input: "“Which builders work in our region?”",
     step: "Check permitted public sources against your criteria and remove duplicates.",
@@ -29,17 +29,17 @@ const services = [
     measure: "Track accepted records, duplicate entries and the reasons prospects fall outside your criteria.",
   },
   {
-    slug: "email-automation", title: "AI Email Automation", icon: "send", short: "Email automation",
+    slug: "email-automation", title: "AI Email Assistant", icon: "send", short: "Email support",
     summary: "Keep follow-ups from getting buried. Turn a busy inbox into sorted replies and personalized drafts your team can review before sending.",
     input: "“Could you send the oak options?”",
     step: "Classify the reply, check contact preferences and draft from approved material.",
     result: "A tailored response for a person to edit and approve, with a follow-up reminder.",
-    scope: "We use your tone of voice, approved product information and examples of past replies. You specify how to group messages, when to suggest a follow-up and which contacts to exclude.",
-    review: "A reviewer checks the recipient, wording and any commitments. Opt-outs stay on a suppression list. Sensitive replies go directly to the designated person.",
+    scope: "We use your tone of voice, approved product information and past replies. You decide how to group incoming questions and which messages need personal attention.",
+    review: "A reviewer checks the recipient, wording and any commitments. Sensitive messages go directly to the designated person.",
     measure: "Compare drafts approved, drafts needing edits and follow-ups awaiting a decision.",
   },
   {
-    slug: "operations-management", title: "AI Operations Management", icon: "layers", short: "Operations",
+    slug: "operations-management", title: "AI Operations Assistant", icon: "layers", short: "Operations",
     summary: "When updates live in several places, bring them into one weekly report that shows what changed, what’s blocked and who needs to act.",
     input: "“What’s holding up the installation?”",
     step: "Match project notes with task records and flag missing supplier dates.",
@@ -53,12 +53,7 @@ const steps = [
   ["Tell us what takes time", "Walk us through a recurring task. We map the decisions, delays and the result your team needs."],
   ["Design the role", "We define the AI employee’s duties, knowledge sources, tool permissions and handoff rules with you."],
   ["Test it together", "We configure the workflow and try typical requests and difficult exceptions. You approve the results before launch."],
-  ["Keep it working", "Under a monthly service agreement, we monitor performance, review exceptions and adjust the system as your work changes."],
-];
-const industries = [
-  ["Real estate", "From enquiry to site visit", "A buyer asks to view a two-bedroom flat. Jessica checks the visitor policy, collects a preferred time and passes the request to the property team for confirmation.", 0],
-  ["Service businesses", "The right question reaches the right person", "A repair customer asks if an unusual part is covered. The service policy is silent, so the request goes to a technician with the model and issue attached. The open question also appears in the team’s weekly report.", 3],
-  ["B2B teams", "From account research to a first draft", "A supplier wants to reach local builders. The team checks a sourced shortlist, reviews a tailored introduction and sees outstanding follow-ups in Friday’s report.", 1],
+  ["Keep it working", "We monitor performance, review exceptions and adjust the system as your work changes."],
 ];
 const reasons = [
   ["Built around your business", "We engineer each workflow using the terms, policies and examples your team already knows."],
@@ -67,13 +62,13 @@ const reasons = [
   ["Ongoing support", "We monitor exceptions, share findings and update the workflow when your process changes."],
 ];
 const questions = [
-  ["What does Aikra build?", "We design and manage custom AI systems for customer enquiries, lead research, business email and operations. Each engagement starts with a consultation."],
+  ["What does Aikra build?", "We design and manage custom AI employees for customer enquiries, lead research, business email and operations. Each engagement starts with a consultation."],
   ["What is an AI employee?", "It’s software configured for a specific business role. Your team sets its boundaries, reviews its work and remains responsible for decisions."],
   ["How do you customize it?", "We map the steps with you, select approved sources, define the tone and agree on examples of good work. We test against those examples before you approve deployment."],
   ["What tasks can it handle?", "A workflow might collect a visit request, check a company against your criteria, prepare a reply or summarize unfinished work. The examples here are fictional illustrations. Nothing runs on this site."],
   ["How are integrations approved?", "We outline the data and permissions each connection needs. Your team reviews and authorizes access before we connect any client systems."],
   ["What happens when it can’t help?", "We agree on a handoff process. When information is missing or the request exceeds its permissions, the system should stop and pass the question to the assigned person."],
-  ["How is the service managed?", "We agree on onboarding, expected volume, usage limits and reporting before work begins. Monthly support covers the monitoring and updates defined together."],
+  ["How is the service managed?", "We agree on onboarding, expected volume, usage limits and reporting before work begins. Our team monitors exceptions and updates the role as your processes change."],
   ["What happens after I request a demo?", "Your request goes to Aikra for review. The preferred date is tentative. The form does not reserve a time or send a calendar invite. In a consultation, we’ll discuss your process and what a useful first workflow would look like."],
 ];
 
@@ -82,51 +77,79 @@ function workflow(service, link = true) {
     <q>${service.input.slice(1, -1)}</q>${i("arrow-right")}<span>${service.step}</span>${i("arrow-right")}<strong>${service.result}</strong></li>`;
 }
 
+function solutions() {
+  const cases = [
+    ["Real estate", "A viewing request your team can confirm", "A buyer calls about a flat on Saturday. Jessica checks visiting hours and asks which property and time they prefer. Staff get the details they need to confirm the visit."],
+    ["B2B research", "A shortlist with sources", "A supplier needs builders in a particular region. The AI employee checks directories your team approves, removes duplicates and flags details that need a second look."],
+    ["Client email", "A reply ready for review", "A client asks about finishes before a design meeting. The AI employee finds the approved options and drafts a response. Your team checks the details and decides what to send."],
+    ["Operations", "A clear next step for each delay", "A project manager needs to know why an installation is on hold. The weekly brief highlights the missing supplier date and names the person who can resolve it."],
+  ];
+  return `<section class="wrap block" id="solutions">
+    <div class="heading">${label("Solutions")}<h2>What your team receives.</h2></div>
+    <div class="choices" hidden>${cases.map(([name], j) => `<button id="tab-${j}" aria-controls="case-${j}">${name}</button>`).join("")}</div>
+    <div class="examples">${cases.map(([, title, body], j) => `<article id="case-${j}" class="example">
+      <div><small>${services[j].title}</small><h3>${title}</h3><p>${body}</p>
+        <a class="textlink" href="/${services[j].slug}">View service ${i("arrow-up-right")}</a></div>
+      ${illustration(services[j].slug)}
+    </article>`).join("")}</div>
+  </section>`;
+}
+
 function home() {
   return `<section class="hero">
     <img class="terrain" src="/terrain.webp" width="1672" height="941" fetchpriority="high" alt="">
+    ${ribbons}
     <div class="intro">
-      <div class="badge"><span class="bars" aria-hidden="true"></span>AI engineering services</div>
-      <h1><span>Your</span> <span>next</span><br><span>employee</span> <span>is</span> <em>AI.</em></h1>
-      <p>We build and manage specialized AI employees that help businesses automate everyday work.</p>
-      <div class="actions"><a class="btn light" href="#services">Explore Our Services ${i("arrow-right")}</a>
+      <div class="badge"><span class="bars" aria-hidden="true"></span>Managed AI employees</div>
+      <h1><span class="mask"><span>Your</span> <span>next</span></span> <span class="mask"><span>employee</span> <span>is</span> <em>AI.</em></span></h1>
+      <div class="actions"><a class="btn light" href="/services">Explore services ${i("arrow-right")}</a>
         <button class="btn glass" data-book>Book a Demo ${i("arrow-up-right")}</button></div>
     </div>
     <button class="motion-toggle" hidden></button>
     <div class="index wrap">${services.map(s => `<a href="/${s.slug}">${i(s.icon)}${s.short}</a>`).join("")}</div>
   </section>
   <section class="wrap block" id="services">
-    <div class="heading"><div>${label("Services")}<h2>Meet your AI<br>workforce.</h2></div>
-    <p>Choose the work you need help with. We’ll design the role around your tools, your policies and the people who use them.</p></div>
+    <div class="heading">${label("Services")}<h2>Meet your AI employees.</h2>
+      <p>Choose a role. We’ll shape it around your team’s tools, policies and daily work.</p></div>
     <div class="bento">${services.map(s => `<article class="tile">
+      ${sculpture(s.slug)}
       <h3><a href="/${s.slug}">${s.title}${i("arrow-up-right")}</a></h3><p>${s.summary}</p>
-      ${illustration(s.slug)}</article>`).join("")}</div>
+    </article>`).join("")}</div>
+    <a class="btn glass overview-link" href="/services">Compare services ${i("arrow-right")}</a>
   </section>
-  <section class="wrap block flows">${label("Example workflows")}<h2>What lands on your desk.</h2>
-    <ul>${services.map(service => workflow(service)).join("")}</ul>
-  </section>
-  <section class="process" id="process"><div class="wrap block">${label("How it works")}<h2>From first brief to ongoing support.</h2>
-    <ol>${steps.map(([title, body], j) => `<li>${contour(j)}<small>0${j+1}</small><h3>${title}</h3><p>${body}</p></li>`).join("")}</ol>
+  <section class="process" id="process"><div class="wrap block split">
+    <div class="heading">${label("How It Works")}<h2>From first brief to ongoing support.</h2></div>
+    <ol>${steps.map(([title, body], j) => `<li>${contour(j)}<small>Step 0${j+1}</small><h3>${title}</h3><p>${body}</p></li>`).join("")}</ol>
   </div></section>
-  <section class="wrap block split" id="solutions"><div class="pinned">${label("Solutions")}<h2>Where it fits.</h2><p>Examples from three kinds of teams.</p></div>
-    <div>${industries.map(([name, title, body, idx]) => `<article><small>${name}</small><h3>${title}</h3><p>${body}</p>
-      <a class="textlink" href="/${services[idx].slug}">Explore ${services[idx].title} ${i("arrow-up-right")}</a></article>`).join("")}</div>
+  ${solutions()}
+  <section class="wrap block reasons" id="about">
+    <div class="heading">${label("About Aikra")}<h2>You set the limits.<br>We manage the details.</h2>
+    <p>We’re an AI engineering team. We work with your staff to design, test and maintain each AI employee.</p></div>
+    <div class="principles">${reasons.map(([title, body], j) => `<article>${i(["workflow", "lock-keyhole", "list-checks", "messages-square"][j])}<h3>${title}</h3><p>${body}</p></article>`).join("")}</div>
   </section>
-  <section class="wrap block reasons">${label("Why Aikra")}<h2>You set the limits.<br>We manage the details.</h2>
-    <div>${reasons.map(([title, body], j) => `<article>${i(["workflow", "lock-keyhole", "list-checks", "messages-square"][j])}<h3>${title}</h3><p>${body}</p></article>`).join("")}</div>
-  </section>
-  <section class="wrap block split" id="about"><div>${label("About Aikra")}<h2>Who we are.</h2></div>
-    <p>We’re an AI engineering team. We start with the everyday work people lose time to, then design, integrate and maintain a system to handle the repeatable parts. Your team guides the work from the first example onward.</p>
-  </section>
-  <section class="wrap block split faq" id="faq"><div>${label("FAQ")}<h2>Questions<br>answered.</h2></div>
+  <section class="wrap block split faq" id="faq"><div class="heading">${label("FAQ")}<h2>Questions<br>answered.</h2></div>
     <div>${questions.map(([q,a]) => `<details><summary>${q}${i("plus")}</summary><p>${a}</p></details>`).join("")}</div>
+  </section>`;
+}
+
+function overview() {
+  return `<section class="wrap block catalog">
+    <div class="heading">${label("Services")}<h1>Which role fits<br>your team?</h1>
+      <p>Explore what each AI employee handles, what you receive and where your team makes the final decision.</p></div>
+    <nav class="index" aria-label="Jump to a role">${services.map(s => `<a href="#${s.slug}">${i(s.icon)}${s.short}</a>`).join("")}</nav>
+    ${services.map(s => `<article class="split role" id="${s.slug}">
+      <div><h2>${s.title}</h2><p>${s.summary}</p>
+        <h3>What you receive</h3><p>${s.result}</p>
+        <h3>Human review</h3><p>${s.review}</p>
+        <a class="textlink" href="/${s.slug}">Explore ${s.short.toLowerCase()} ${i("arrow-up-right")}</a>
+      </div>${sculpture(s.slug)}</article>`).join("")}
   </section>`;
 }
 
 function detail(service) {
   const rows = [["What we configure", service.scope], ["Where people step in", service.review], ["What you can measure", service.measure]];
   return `<section class="wrap block detail">
-    <a class="textlink" href="/#services">${i("arrow-left")} All services</a>
+    <a class="textlink" href="/services">${i("arrow-left")} All services</a>
     <div class="split"><div>${label(service.slug === "receptionist" ? "Meet Jessica" : "Custom implementation")}
       <h1>${service.title}</h1><p>${service.summary}</p>${book}</div>${illustration(service.slug)}</div>
     <h2>Example workflow</h2><ul class="flows">${workflow(service, false)}</ul>
@@ -158,10 +181,10 @@ const dialog = `<dialog aria-labelledby="title" aria-describedby="explain">
   </form><div id="success" role="status" tabindex="-1" hidden></div>
 </dialog>`;
 
-export const pagePaths = ["/", ...services.map(s => "/" + s.slug), "/privacy"];
+export const pagePaths = ["/", "/services", ...services.map(s => "/" + s.slug), "/privacy"];
 export const redirects = new Map([
-  ["/product", "/#services"], ["/ai-copilot", "/#services"], ["/teams", "/#solutions"],
-  ["/calling-controls", "/#process"], ["/pricing", "/#contact"],
+  ["/product", "/services"], ["/ai-copilot", "/services"], ["/teams", "/#solutions"],
+  ["/calling-controls", "/#process"],
 ]);
 export const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pagePaths.map(path => `<url><loc>${site}${path}</loc></url>`).join("")}</urlset>`;
@@ -175,9 +198,9 @@ Sitemap: ${site}/sitemap.xml
 export function page(path) {
   if (!pagePaths.includes(path)) return null;
   const service = services.find(s => path === "/" + s.slug);
-  const title = path === "/" ? "Aikra — Managed AI employees for your business" : (service?.title ?? "Privacy") + " | Aikra";
-  const description = service?.summary ?? (path === "/" ?
-    "Aikra designs, builds and manages specialized AI employees for reception, lead generation, email and operations." :
+  const title = path === "/" ? "Aikra — Managed AI employees for your business" : (service?.title ?? (path === "/services" ? "Services" : "Privacy")) + " | Aikra";
+  const description = service?.summary ?? (path !== "/privacy" ?
+    "Aikra designs, builds and manages specialized AI employees for reception, lead research, email and operations." :
     "Learn how Aikra handles consultation requests and motion preferences.");
   const url = site + path;
   const schema = { "@context": "https://schema.org", "@type": "Organization", name: "Aikra", url: site, logo: site + "/a.svg" };
@@ -192,16 +215,17 @@ export function page(path) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#04050b"><link rel="icon" href="/a.svg">
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/motion.css?v=9">
+  <link rel="stylesheet" href="/style.css?v=11"><link rel="stylesheet" href="/motion.css?v=11">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
-  <script type="module" src="/motion.js?v=9"></script><script type="module" src="/app.js?v=7"></script>
+  <script type="module" src="/motion.js?v=11"></script><script type="module" src="/app.js?v=10"></script>
 </head><body><a class="skip" href="#content">Skip to content</a>
   <header>${brand}<button class="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainnav">${i("menu")}</button>
     <nav id="mainnav" aria-label="Main">${links}</nav>${book}</header>
   <main id="content" tabindex="-1">
-    ${service ? detail(service) : path === "/privacy" ? privacy : home()}
-    <section class="end" id="contact">${label("Discovery consultation")}<h2>What would you<br>hand off first?</h2>
-    <p>Bring one recurring task. Let’s work out where AI can help.</p>${book}</section>
+    ${service ? detail(service) : path === "/privacy" ? privacy : path === "/services" ? overview() : home()}
+    <section class="end" id="contact">${label("Book a Demo")}<h2>What would you<br>hand off first?</h2>
+    <p>Bring one recurring task. Let’s work out where AI can help.</p>${book}
+    <div class="wordmark" aria-hidden="true"><span>Aikra</span><strong>Aikra</strong><span>Aikra</span></div></section>
   </main>
   <footer class="wrap">${brand}<nav aria-label="Footer">${links}<a href="/#faq">FAQ</a><a href="/privacy">Privacy</a><a href="#contact">Contact</a></nav>
     <div>© 2026 Aikra

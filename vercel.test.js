@@ -64,10 +64,18 @@ test('Vercel limits bursts per client', async () => {
 test('all public routes, icons and service links resolve', () => {
   const icons = readFileSync('public/icons.svg', 'utf8');
   const routes = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects;
-  assert.equal(pagePaths.length, 6);
+  assert.ok(pagePaths.includes('/services'));
+  assert.equal(page('/pricing'), null);
+  assert.ok(!routes.some(route => route.source === '/pricing'));
+  for (const slug of ['receptionist','lead-generation','email-automation','operations-management']) {
+    assert.ok(page('/services').includes('href="/' + slug + '"'));
+    assert.ok(page('/' + slug).includes('href="/services"'));
+  }
   for (const [source, destination] of redirects) {
     assert.ok(routes.some(r => r.source === source && r.destination === destination && r.permanent));
-    assert.ok(page('/').includes('id="' + destination.split('#')[1] + '"'));
+    const [path, hash] = destination.split('#');
+    assert.ok(page(path));
+    if (hash) assert.ok(page(path).includes('id="' + hash + '"'));
   }
   for (const path of pagePaths) {
     const html = page(path);

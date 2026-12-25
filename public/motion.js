@@ -3,22 +3,27 @@ import { icon } from "./shared.js";
 const root = document.documentElement;
 const button = /** @type {HTMLButtonElement | null} */ (document.querySelector(".motion-toggle"));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const fine = matchMedia("(hover: hover) and (pointer: fine)");
 const key = "aikra-motion-paused";
 let paused = false;
+// A visitor with reduced motion can opt into scroll effects for this page only.
+let scrollOptIn = false;
+const timelines = CSS.supports("animation-timeline: view()") &&
+  CSS.supports("animation-range: cover 0% cover 100%");
 try { paused = localStorage.getItem(key) === "true"; } catch {}
 
 // Add one entrance per group. Never leave content hidden while waiting for JS.
 const scenes = document.querySelectorAll([
-  "#services .heading", ".tile", ".flows li", ".process li", ".block > h2",
-  "#solutions .pinned", "#solutions article", ".reasons article",
-  "#about > div", ".faq > div:first-child", ".faq details", ".notes article", ".end",
+  ".heading", ".tile", ".role", ".flows li", ".process li", ".choices", ".examples",
+  ".principles article", ".faq details", ".notes article", ".end", ".wordmark strong",
 ].join(","));
+const seen = new WeakSet();
 const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
-    const scene = entry.target;
-    observer.unobserve(scene);
+    const target = entry.target;
+    observer.unobserve(target);
+    seen.add(target);
+    const scene = target.closest(".wordmark") ?? target;
     // Avoid replaying transitions on restored scroll positions or keyboard focus.
     if (entry.boundingClientRect.top < innerHeight * .18 || scene.matches(":focus-within")) continue;
     scene.classList.add("arrive");
@@ -35,42 +40,41 @@ function sync() {
   glide?.abort();
   const still = paused || reduced.matches;
   root.classList.toggle("still", still);
+  root.classList.toggle("scroll-art", timelines && (!still || scrollOptIn));
   observer?.disconnect();
   if (still) {
     root.classList.remove("entering");
-    for (const scene of scenes) scene.classList.remove("arrive");
+    for (const scene of document.querySelectorAll(".arrive")) scene.classList.remove("arrive");
   }
   if (!still && observer) {
     for (const scene of scenes) {
-      if (!scene.classList.contains("arrive") && scene.getBoundingClientRect().top >= innerHeight) {
+      if (!seen.has(scene) && scene.getBoundingClientRect().top >= innerHeight - 2) {
         observer.observe(scene);
       }
     }
   }
   if (!button) return;
-  button.hidden = reduced.matches;
-  button.title = paused ? "Enable motion" : "Pause motion";
+  button.hidden = reduced.matches && !timelines;
+  const enabled = !still || scrollOptIn;
+  button.title = enabled ? "Pause motion" : reduced.matches ? "Enable scroll motion" : "Enable motion";
   button.setAttribute("aria-label", button.title);
-  button.innerHTML = icon(paused ? "play" : "pause");
+  button.innerHTML = icon(enabled ? "pause" : "play");
 }
 button?.addEventListener("click", () => {
-  paused = !paused;
-  try { localStorage.setItem(key, String(paused)); } catch {}
+  if (reduced.matches) {
+    scrollOptIn = !scrollOptIn;
+  } else {
+    paused = !paused;
+    try { localStorage.setItem(key, String(paused)); } catch {}
+  }
   sync();
 });
-reduced.addEventListener("change", sync);
+reduced.addEventListener("change", () => {
+  scrollOptIn = false;
+  sync();
+});
 sync();
 if (!paused && !reduced.matches && !location.hash && !scrollY) root.classList.add("entering");
-
-for (const tile of document.querySelectorAll(".tile")) {
-  if (!(tile instanceof HTMLElement)) continue;
-  tile.addEventListener("pointermove", event => {
-    if (paused || reduced.matches || !fine.matches) return;
-    const rect = tile.getBoundingClientRect();
-    tile.style.setProperty("--mx", event.clientX - rect.left + "px");
-    tile.style.setProperty("--my", event.clientY - rect.top + "px");
-  });
-}
 
 // Some browsers jump directly to fragments even with CSS smooth scrolling.
 // Ease only deliberate link clicks. Never cancel wheel, touch or keyboard input.
