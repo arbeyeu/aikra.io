@@ -192,7 +192,7 @@ export function page(path) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#04050b"><link rel="icon" href="/a.svg">
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/motion.css?v=7">
+  <link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/motion.css?v=7">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
   ${path === "/" ? '<script type="module" src="/motion.js?v=7"></script>' : ""}<script type="module" src="/app.js?v=7"></script>
 </head><body><a class="skip" href="#content">Skip to content</a>
@@ -204,7 +204,13 @@ export function page(path) {
     <p>Bring one recurring task. Let’s work out where AI can help.</p>${book}</section>
   </main>
   <footer class="wrap">${brand}<nav aria-label="Footer">${links}<a href="/#faq">FAQ</a><a href="/privacy">Privacy</a><a href="#contact">Contact</a></nav>
-    <div>© 2026 Aikra<a href="#content">Back to top ↑</a></div></footer>
+    <div>© 2026 Aikra
+      <nav class="socials" aria-label="Social profiles">
+        <a href="https://x.com/aikraao" target="_blank" rel="noopener noreferrer" aria-label="Aikra on X (Twitter), @aikraao, opens in a new tab">X @aikraao ${i("arrow-up-right")}</a>
+        <a href="https://www.linkedin.com/in/aikra-io-807863457/" target="_blank" rel="noopener noreferrer" aria-label="Aikra on LinkedIn, opens in a new tab">LinkedIn ${i("arrow-up-right")}</a>
+      </nav>
+      <a href="#content">Back to top ↑</a>
+    </div></footer>
   ${dialog}
 </body></html>`;
 }

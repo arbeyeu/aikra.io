@@ -75,13 +75,16 @@ test('all public routes, icons and service links resolve', () => {
     assert.ok(html.includes('rel="canonical" href="https://aikraio.vercel.app' + path + '"'));
     assert.doesNotMatch(html, /dialer|pricing|copilot|calling seats|data-action=|<iframe/i);
     assert.equal(html.match(/<h1>/g)?.length, 1);
+    const profiles = new Set(['https://x.com/aikraao', 'https://www.linkedin.com/in/aikra-io-807863457/']);
     for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
       const url = new URL(href, origin + path);
+      if (profiles.delete(href)) continue;
       if (url.href === 'https://aikraio.vercel.app/.well-known/security.txt') continue;
       assert.equal(url.origin, origin);
       assert.ok(pagePaths.includes(url.pathname), href);
       if (url.hash) assert.ok(page(url.pathname).includes('id="' + url.hash.slice(1) + '"'), href);
     }
+    assert.equal(profiles.size, 0, 'Missing social profile on ' + path);
     for (const [, icon] of html.matchAll(/icons\.svg#([^"]+)"/g)) assert.ok(icons.includes('id="' + icon + '"'), icon);
     assert.match(html, /<form method="post" action="\/api\/demos">/);
   }
