@@ -1,3 +1,4 @@
+import { workforceAssets } from './assets.js';
 import { createServer as httpServer } from 'node:http';
 import { createServer as httpsServer } from 'node:https';
 import { readFileSync, lstatSync } from 'node:fs';
@@ -7,6 +8,7 @@ import { page, redirects, robots, sitemap } from './pages.js';
 import { administrator, audit, clientIP, config, validateDemo, hash, HttpError, limiter, readJSON, sameOrigin } from './security.js';
 
 const files = new Map(Object.entries({
+  ...workforceAssets,
   'a.svg': 'image/svg+xml', 'a-dark.svg': 'image/svg+xml', 'icons.svg': 'image/svg+xml',
   'app.js': 'text/javascript', 'shared.js': 'text/javascript', 'motion.js': 'text/javascript', 'gradient.js': 'text/javascript', 'admin.js': 'text/javascript',
   'style.css': 'text/css', 'motion.css': 'text/css', 'admin.css': 'text/css',
@@ -14,7 +16,7 @@ const files = new Map(Object.entries({
   'city.hdr': 'application/octet-stream', 'inter.woff2': 'font/woff2', 'night.webp': 'image/webp',
   'terrain.webp': 'image/webp', 'share.jpg': 'image/jpeg',
 }).map(([name, type]) => ['/' + name, type]));
-const adminPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo requests | Aikra</title><link rel="stylesheet" href="/admin.css"><script type="module" src="/admin.js"></script></head><body><main><header><a href="/">Aikra</a><h1>Demo requests</h1></header><form id="login" method="post" action="/api/admin/login"><h2>Administrator sign in</h2><label>Password<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label><label>Authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button>Sign in</button></form><p id="status" role="status"></p><section id="leads" hidden><div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div><div class="table"><table><thead><tr><th>Name</th><th>Email</th><th>Team size</th><th>Preferred date</th><th>Received (UTC)</th><th>Reference</th></tr></thead><tbody></tbody></table></div><div class="actions"><button id="previous">Previous</button><button id="next">Next</button></div></section></main></body></html>`;
+const adminPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consultation requests | AIKRA</title><link rel="stylesheet" href="/admin.css"><script type="module" src="/admin.js?v=2"></script></head><body><main><header><a href="/">AIKRA</a><h1>Consultation requests</h1></header><form id="login" method="post" action="/api/admin/login"><h2>Administrator sign in</h2><label>Password<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label><label>Authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button>Sign in</button></form><p id="status" role="status"></p><section id="leads" hidden><div class="actions"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div><div class="table"><table><thead><tr><th>Name</th><th>Email</th><th>Team size</th><th>Preferred date</th><th>Task to hand off</th><th>Received (UTC)</th><th>Reference</th></tr></thead><tbody></tbody></table></div><div class="actions"><button id="previous">Previous</button><button id="next">Next</button></div></section></main></body></html>`;
 export function makeServer(file, cfg = config()) {
   const db = database(file, cfg.dataKey);
   restrictRequests(db, () => audit('database_policy_denied'));
@@ -27,7 +29,7 @@ export function makeServer(file, cfg = config()) {
     if (!lstatSync(filename).isFile()) throw new Error('Invalid public asset');
     assetData.set(path, readFileSync(filename));
   }
-  const monitored = ['server.js', 'security.js', 'db.js', 'pages.js', 'graphics.js', 'package-lock.json'].map(p => new URL(p, import.meta.url));
+  const monitored = ['server.js', 'security.js', 'db.js', 'pages.js', 'graphics.js', 'workforce.js', 'assets.js', 'package-lock.json'].map(p => new URL(p, import.meta.url));
   const baseline = new Map(monitored.map(p => [p, hash(readFileSync(p))]));
   for (const [path, bytes] of assetData) baseline.set(new URL('public' + path, import.meta.url), hash(bytes));
   const health = setInterval(() => {

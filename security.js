@@ -126,13 +126,21 @@ export function administrator(cfg) {
 }
 
 export function validateDemo(data, onSuspicious = () => {}) {
-  if (!exactFields(data, ['name', 'email', 'size', 'date'])) throw new HttpError(400, 'Complete all fields.');
-  const name = data.name.trim().normalize('NFC'), email = data.email.trim().toLowerCase(), { size, date } = data;
+  const fields = ['name', 'email', 'size'];
+  for (const optional of ['date', 'handoff']) {
+    if (data && Object.hasOwn(data, optional)) fields.push(optional);
+  }
+  if (!exactFields(data, fields)) throw new HttpError(400, 'Complete all fields.');
+  const name = data.name.trim().normalize('NFC'), email = data.email.trim().toLowerCase(), { size, date = '' } = data;
   if (/[<>]/.test(name) || /(?:union\s+select|or\s+1=1|<script)/i.test(email)) onSuspicious();
   if (name.length < 2 || name.length > 80 || /[\p{Cc}\p{Cf}<>]/u.test(name)) throw new HttpError(400, 'Enter your full name.');
   if (email.length > 180 || email.startsWith('.') || email.includes('.@') || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email) || email.includes('..')) throw new HttpError(400, 'Enter a valid work email.');
   if (!['1–5', '6–20', '21–50', '51+'].includes(size)) throw new HttpError(400, 'Choose a team size.');
+  const handoff = (data.handoff ?? '').trim().normalize('NFC');
+  if (handoff.length > 500 || /\p{Cc}/u.test(handoff.replace(/[\n\r\t]/g, ''))) {
+    throw new HttpError(400, 'Describe the task in up to 500 characters using plain text.');
+  }
   const day = Date.parse(date);
-  if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date || date < new Date().toISOString().slice(0, 10)) throw new HttpError(400, 'Choose a valid upcoming date.');
-  return { name, email, size, date };
+  if (date && (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date || date < new Date().toISOString().slice(0, 10))) throw new HttpError(400, 'Choose a valid upcoming date.');
+  return { name, email, size, date, handoff };
 }

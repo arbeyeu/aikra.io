@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220">
+<defs>
+<linearGradient id="g">
+<stop stop-color="#ffb33c"/>
+<stop offset=".5" stop-color="#fff"/>
+<stop offset="1" stop-color="#168dff"/>
+</linearGradient>
+</defs>
+<rect x="80" y="30" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(112 62)"><path d="M0 -19L18 -1L0 17L-18 -1Z M0 -9V8" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="165" y="30" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(197 62)"><path d="M-19 0Q-15 -25 0 -13T19 0T-19 0Z" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="250" y="30" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(282 62)"><path d="M-15 -12H8L17 0L8 12H-15L-6 0Z" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="335" y="30" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(367 62)"><path d="M-13 -13L13 13M-13 13L13 -13M0 -17V17M-17 0H17" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="80" y="120" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(112 152)"><path d="M0 -16L16 -9V4L0 18L-16 4V-9Z M0 -7V8M-7 0H7" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="165" y="120" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(197 152)"><path d="M-15 0H-6L0 -16L7 13L11 0H18" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="250" y="120" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(282 152)"><path d="M-17 -8H17V8H-17Z M-8 -17V17M8 -17V17" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+<rect x="335" y="120" width="64" height="64" rx="16" fill="#ffffff12" stroke="url(#g)"/>
+<g transform="translate(367 152)"><path d="M-15 -15L16 0L-15 15L-5 0Z" stroke="#e4f3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+</svg>

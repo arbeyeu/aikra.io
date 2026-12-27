@@ -12,7 +12,7 @@ export async function checkProduction(address) {
   const home = await request(origin);
   assert.equal(home.status, 200);
   const html = await home.text();
-  assert.match(html, /Aikra — Managed AI employees/);
+  assert.match(html, /AIKRA — Managed AI employees/);
   const canonical = html.match(/<link rel="canonical" href="(https:\/\/[a-z0-9.-]+)\/">/i)?.[1];
   const live = canonical || origin;
   console.log('Checking production', live);
@@ -23,10 +23,10 @@ export async function checkProduction(address) {
     assert.equal(page.status, 200, path);
     assert.match(page.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);
     const markup = await page.text();
-    assert.match(markup, /<title>.*Aikra/);
+    assert.match(markup, /<title>.*AIKRA/);
     if (revision) assert.ok(markup.includes('name="revision" content="' + revision + '"'), 'Stale deployment at ' + path);
   }
-  for (const path of ['/style.css', '/app.js', '/motion.js', '/icons.svg', '/inter.woff2', '/terrain.webp', '/share.jpg', '/12.jpg', '/32.jpg', '/44.jpg']) {
+  for (const path of ['/workforce.css', '/workspace.js', '/sculpture.js', '/intelligence.webp', '/sunrise.webp', '/style.css', '/app.js', '/motion.js', '/icons.svg', '/inter.woff2', '/terrain.webp', '/share.jpg', '/12.jpg', '/32.jpg', '/44.jpg']) {
     const file = await request(live + path, { method: 'HEAD' });
     assert.equal(file.status, 200, path);
     if (path.endsWith('.jpg')) assert.match(file.headers.get('content-type') || '', /^image\/jpeg\b/, path);

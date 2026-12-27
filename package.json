@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "preview": "node components/review.mjs",
     "dev": "node --watch server.js",
     "test": "node --test",
     "requests": "node requests.js",

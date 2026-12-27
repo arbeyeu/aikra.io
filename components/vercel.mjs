@@ -1,3 +1,4 @@
+import { workforceAssets } from '../assets.js';
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { page, pagePaths, redirects, robots, sitemap } from '../pages.js';
 const output = new URL('../dist/', import.meta.url);
@@ -22,6 +23,7 @@ for (const path of pagePaths) {
 }
 
 const assets = [
+  ...Object.keys(workforceAssets),
   '12.jpg', '32.jpg', '44.jpg',
   'a.svg', 'a-dark.svg', 'icons.svg', 'inter.woff2',
   'app.js', 'shared.js', 'motion.js', 'style.css', 'motion.css', 'terrain.webp', 'share.jpg',

@@ -1,134 +1,194 @@
-import { icon } from "./shared.js";
+import { createSculpture } from './sculpture.js?v=16';
+import { icon } from './shared.js';
 
 const root = document.documentElement;
-const button = /** @type {HTMLButtonElement | null} */ (document.querySelector(".motion-toggle"));
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const key = "aikra-motion-paused";
+const toggle = document.querySelector('.motion-toggle');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const fine = matchMedia('(pointer:fine)');
+const key = 'aikra-motion-paused';
 let paused = false;
-// A visitor with reduced motion can opt into scroll effects for this page only.
-let scrollOptIn = false;
-const timelines = CSS.supports("animation-timeline: view()") &&
-  CSS.supports("animation-range: cover 0% cover 100%");
-try { paused = localStorage.getItem(key) === "true"; } catch {}
+try { paused = localStorage.getItem(key) === 'true'; } catch {}
 
-// Add one entrance per group. Never leave content hidden while waiting for JS.
-const scenes = document.querySelectorAll([
-  ".heading", ".tile", ".role", ".flows li", ".process li", ".choices", ".examples",
-  ".principles article", ".faq details", ".notes article", ".end", ".wordmark strong",
-].join(","));
-const seen = new WeakSet();
-const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    const target = entry.target;
-    observer.unobserve(target);
-    seen.add(target);
-    const scene = target.closest(".wordmark") ?? target;
-    // Avoid replaying transitions on restored scroll positions or keyboard focus.
-    if (entry.boundingClientRect.top < innerHeight * .18 || scene.matches(":focus-within")) continue;
-    scene.classList.add("arrive");
-  }
-}) : null;
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+}, { rootMargin: '90px' });
+document.querySelectorAll('.dashboard,.launch,.band,.final,.art,.exhibit,.stage').forEach(el => observer.observe(el));
 
-// A keyboard user should see the focused destination immediately.
-document.addEventListener("focusin", event => {
-  if (event.target instanceof Element) event.target.closest(".arrive")?.classList.remove("arrive");
-});
-
-let glide;
-function sync() {
-  glide?.abort();
-  const still = paused || reduced.matches;
-  root.classList.toggle("still", still);
-  root.classList.toggle("scroll-art", timelines && (!still || scrollOptIn));
-  observer?.disconnect();
-  if (still) {
-    root.classList.remove("entering");
-    for (const scene of document.querySelectorAll(".arrive")) scene.classList.remove("arrive");
-  }
-  if (!still && observer) {
-    for (const scene of scenes) {
-      if (!seen.has(scene) && scene.getBoundingClientRect().top >= innerHeight - 2) {
-        observer.observe(scene);
-      }
+function sky(canvas) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const stars = Array.from({ length: 260 }, () => [Math.random(), Math.random(), Math.random()]);
+  let width, height, last = 0;
+  function draw(time) {
+    if (time && (time - last < 150 || !canvas.closest('.in-view'))) return;
+    last = time;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#fff';
+    for (const [x, y, z] of stars) {
+      if (width < 620 && z < .5) continue;
+      const brightness = .15 + z * .44 + .14 * Math.sin(time * .001 + x * 40);
+      ctx.globalAlpha = brightness * (Math.abs(x - .5) < .25 && y > .22 ? .45 : 1);
+      ctx.beginPath();
+      ctx.arc(x * width, y * height, .36 + z ** 4 * .93, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
-  if (!button) return;
-  button.hidden = reduced.matches && !timelines;
-  const enabled = !still || scrollOptIn;
-  button.title = enabled ? "Pause motion" : reduced.matches ? "Enable scroll motion" : "Enable motion";
-  button.setAttribute("aria-label", button.title);
-  button.innerHTML = icon(enabled ? "pause" : "play");
+  new ResizeObserver(() => {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio, 1.25);
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw(0);
+  }).observe(canvas);
+  return draw;
 }
-button?.addEventListener("click", () => {
-  if (reduced.matches) {
-    scrollOptIn = !scrollOptIn;
-  } else {
-    paused = !paused;
-    try { localStorage.setItem(key, String(paused)); } catch {}
+const draw = sky(document.getElementById('cosmic'));
+const dashboard = document.querySelector('.dashboard');
+if (dashboard) {
+  const waterObserver = new IntersectionObserver(([entry]) => {
+    dashboard.classList.toggle('water-active', entry.intersectionRatio >= .25);
+  }, { threshold: .25 });
+  waterObserver.observe(dashboard);
+}
+
+const sculpture = createSculpture(document.getElementById('kinetic'));
+const { gsap, ScrollTrigger } = window;
+if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+let cleanup;
+let first = true;
+let override = false;
+
+const links = [...document.querySelectorAll('#mainnav a')];
+const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+const highlight = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const link = links[sections.indexOf(entry.target)];
+    if (entry.isIntersecting) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
   }
+}, { rootMargin: '-20% 0px -60% 0px' });
+sections.forEach(section => { if (section) highlight.observe(section); });
+function sync() {
+  cleanup?.();
+  const still = (reduced.matches && !override) || paused;
+  root.classList.toggle('motion-enabled', !still);
+  root.classList.toggle('still', still);
+  toggle.hidden = false;
+  if (still) sculpture?.finish();
+  toggle.setAttribute('aria-label', still ? 'Resume motion' : 'Pause motion');
+  toggle.innerHTML = icon(still ? 'play' : 'pause');
+  if (still || !gsap || !ScrollTrigger) return;
+
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  // Use native wheel and touch scrolling. Only anchor navigation is smoothed.
+  const tick = time => {
+    draw?.(time * 1000);
+    sculpture?.advance(time * 1000);
+  };
+  gsap.ticker.add(tick);
+
+  const context = gsap.context(() => {
+    const launch = document.querySelector('.launch');
+    if (launch) {
+      if (first && scrollY < 10 && !location.hash) {
+        const intro = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
+        intro.from('.mission > *', { y: 25, opacity: 0, stagger: .1, duration: .92 })
+          .from('.dawn,.planet', { y: 50, opacity: .3, duration: 1.65 }, 0);
+      }
+      gsap.to('.atmosphere', { yPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: launch, start: 'top top', end: 'bottom top', scrub: .55 } });
+      if (fine.matches) {
+        const rays = gsap.quickTo('.rays', 'x', { duration: 1.1 });
+        launch.addEventListener('pointermove', e => rays((e.clientX / innerWidth - .5) * 48), options);
+        launch.addEventListener('pointerleave', () => rays(0), options);
+        const lagoon = document.querySelector('.lagoon');
+        let queued = 0;
+        lagoon.addEventListener('pointermove', e => {
+          if (queued || innerWidth < 941) return;
+          queued = requestAnimationFrame(() => {
+            queued = 0;
+            dashboard.style.setProperty('--glint', ((e.clientX / innerWidth - .5) * 400) + '%');
+          });
+        }, options);
+        function resetGlint() {
+          cancelAnimationFrame(queued);
+          queued = 0;
+          dashboard.style.removeProperty('--glint');
+        }
+        lagoon.addEventListener('pointerleave', resetGlint, options);
+        controller.signal.addEventListener('abort', resetGlint);
+      }
+    }
+    document.querySelectorAll('.lead-in,.role,.notes article,.platform-card,.stage-copy,.art,.layers,.network,.final h2,.catalog .heading').forEach(el => {
+      if (el.getBoundingClientRect().top < innerHeight * .88) return;
+      gsap.from(el, { y: 32, opacity: .18, duration: .85, ease: 'power3.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: el, start: 'top 94%', once: true } });
+    });
+    for (const grid of document.querySelectorAll('.adv-grid,.row')) {
+      if (grid.getBoundingClientRect().top < 0) continue;
+      gsap.from(grid.children, { opacity: .25, y: 32, stagger: .085, duration: .7, ease: 'power2.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: grid, start: 'top 94%', once: true } });
+    }
+    const statement = document.querySelector('.about h2 span');
+    if (statement) gsap.to(statement, { color: '#fff', ease: 'none',
+      scrollTrigger: { trigger: statement, start: 'top 86%', end: 'bottom 52%', scrub: .4 } });
+    gsap.from('.signature', { yPercent: 24, opacity: .35, ease: 'power2.out',
+      scrollTrigger: { trigger: '.signature', start: 'top bottom', end: 'bottom bottom', scrub: .55 } });
+    if (fine.matches) for (const panel of document.querySelectorAll('.benefit')) {
+      const art = panel.querySelector('.drawing');
+      const tilt = gsap.quickTo(art, 'rotationY', { duration: .65 });
+      const lift = gsap.quickTo(art, 'rotationX', { duration: .65 });
+      gsap.set(art, { transformPerspective: 720 });
+      panel.addEventListener('pointermove', event => {
+        const rect = panel.getBoundingClientRect();
+        tilt(((event.clientX - rect.left) / rect.width - .5) * 18);
+        lift((.5 - (event.clientY - rect.top) / rect.height) * 16);
+      }, options);
+      panel.addEventListener('pointerleave', () => { tilt(0); lift(0); }, options);
+    }
+    const dots = document.querySelectorAll('.progress-dots i');
+    document.querySelectorAll('.stage').forEach((target, index) => {
+      function activate() {
+        dots.forEach((dot, j) => dot.classList.toggle('active', j <= index));
+      }
+      ScrollTrigger.create({ trigger: target, start: 'top 58%', end: 'bottom 58%', onEnter: activate, onEnterBack: activate });
+      gsap.from(target.querySelectorAll('.stage-row'), { x: 14, opacity: .25, stagger: .14, duration: .6,
+        scrollTrigger: { trigger: target, start: 'top 78%', toggleActions: 'play none none reset' } });
+    });
+    document.querySelectorAll('details').forEach(el => el.addEventListener('toggle', () => ScrollTrigger.refresh(), options));
+    if (fine.matches) document.querySelectorAll('.btn').forEach(button => {
+      const x = gsap.quickTo(button, 'x', { duration: .38 });
+      const y = gsap.quickTo(button, 'y', { duration: .38 });
+      button.addEventListener('pointermove', event => {
+        const rect = button.getBoundingClientRect();
+        x((event.clientX - rect.left - rect.width / 2) * .065);
+        y((event.clientY - rect.top - rect.height / 2) * .14);
+      }, options);
+      button.addEventListener('pointerleave', () => {x(0);y(0);}, options);
+    });
+  });
+  first = false;
+  cleanup = () => {
+    controller.abort();
+    gsap.ticker.remove(tick);
+    context.revert();
+
+    cleanup = null;
+  };
+}
+toggle.addEventListener('click', () => {
+  paused = !root.classList.contains('still');
+  override = !paused && reduced.matches;
+  try { localStorage.setItem(key, String(paused)); } catch {}
   sync();
 });
-reduced.addEventListener("change", () => {
-  scrollOptIn = false;
+reduced.addEventListener('change', () => {
+  override = false;
   sync();
 });
 sync();
-if (!paused && !reduced.matches && !location.hash && !scrollY) root.classList.add("entering");
-
-// Some browsers jump directly to fragments even with CSS smooth scrolling.
-// Ease only deliberate link clicks. Never cancel wheel, touch or keyboard input.
-document.addEventListener("click", event => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-      event.altKey || event.shiftKey || paused || reduced.matches) return;
-  const link = event.target instanceof Element && event.target.closest("a");
-  if (!link || !link.hash || link.target || link.classList.contains("skip") ||
-      link.origin !== location.origin || link.pathname !== location.pathname ||
-      link.search !== location.search) return;
-  const target = document.getElementById(link.hash.slice(1));
-  if (!target) return;
-
-  const start = scrollY;
-  const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-  const limit = root.scrollHeight - root.clientHeight;
-  const end = Math.max(0, Math.min(limit, start + target.getBoundingClientRect().top - inset));
-  const distance = end - start;
-  if (Math.abs(distance) < 4) return;
-  event.preventDefault();
-  glide?.abort();
-  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-
-  const width = innerWidth;
-  const controller = new AbortController();
-  glide = controller;
-  const { signal } = controller;
-  const cancel = () => controller.abort();
-  for (const name of ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "pagehide"]) {
-    window.addEventListener(name, cancel, { passive: true, signal });
-  }
-  // A collapsing mobile address bar changes height during a normal scroll.
-  window.addEventListener("resize", () => {
-    if (innerWidth !== width) cancel();
-  }, { signal });
-  root.classList.add("gliding");
-  const duration = Math.min(1150, 380 + Math.sqrt(Math.abs(distance)) * 13);
-  const started = performance.now();
-  function step(now) {
-    const progress = Math.min(1, Math.max(0, (now - started) / duration));
-    const eased = 1 - (1 - progress) ** 4 * (1 + 4 * progress);
-    window.scrollTo(0, start + distance * eased);
-    if (progress < 1) {
-      frame = requestAnimationFrame(step);
-      return;
-    }
-    cancel();
-    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-    target.focus({ preventScroll: true });
-  }
-  let frame = requestAnimationFrame(step);
-  signal.addEventListener("abort", () => {
-    cancelAnimationFrame(frame);
-    root.classList.remove("gliding");
-    glide = null;
-  }, { once: true });
-});

@@ -22,7 +22,7 @@ async function load() {
     const response = await fetch('/api/admin/leads?offset=' + offset, { cache: 'no-store' });
     if (current !== generation) return;
     if (response.status === 401) {
-      lock('Sign in to view demo requests.');
+      lock('Sign in to view consultation requests.');
       return;
     }
     if (!response.ok) throw new Error();
@@ -31,9 +31,9 @@ async function load() {
     tbody.replaceChildren();
     for (const row of data.rows) {
       const tr = document.createElement('tr');
-      for (const key of ['name', 'email', 'size', 'date', 'created', 'id']) {
+      for (const key of ['name', 'email', 'size', 'date', 'handoff', 'created', 'id']) {
         const td = document.createElement('td');
-        td.textContent = row[key];
+        td.textContent = row[key] || '—';
         tr.append(td);
       }
       tbody.append(tr);
@@ -42,7 +42,7 @@ async function load() {
     leads.hidden = false;
     previous.disabled = offset === 0;
     next.disabled = !data.more;
-    status.textContent = data.rows.length ? `Showing ${offset + 1}–${offset + data.rows.length}` : 'No demo requests.';
+    status.textContent = data.rows.length ? `Showing ${offset + 1}–${offset + data.rows.length}` : 'No consultation requests.';
     clearTimeout(lockTimer);
     lockTimer = setTimeout(() => lock('Session timed out. Sign in again.'), 14 * 60 * 1000);
   } catch {

@@ -1,6 +1,15 @@
 import { icon as i } from "./shared.js";
 const $ = (q) => /** @type {HTMLElement} */ (document.querySelector(q));
 const toggle = $(".toggle");
+const header = $("header");
+const launch = $(".launch");
+if (launch) {
+  new IntersectionObserver(([entry]) => {
+    header.classList.toggle("over-content", !entry.isIntersecting);
+  }, { rootMargin: "-100px 0px 0px" }).observe(launch);
+} else {
+  header.classList.add("over-content");
+}
 function menu(open) {
   toggle.setAttribute("aria-expanded", String(open));
   $("#mainnav").classList.toggle("open", open);
@@ -11,7 +20,7 @@ $("#mainnav").addEventListener("click", () => menu(false));
 document.addEventListener("focusin", (e) => {
   if (e.target instanceof Element && !e.target.closest("header")) menu(false);
 });
-matchMedia("(max-width: 820px)").addEventListener("change", () => menu(false));
+matchMedia("(max-width: 940px)").addEventListener("change", () => menu(false));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
     menu(false);
@@ -78,6 +87,10 @@ document.querySelectorAll("[data-book]").forEach(
         $("#success").hidden = true;
         form.querySelector("[role=alert]").textContent = "";
       }
+      const note = form.elements.namedItem("handoff");
+      if (!form.querySelector("button").disabled && (!note.value || note.value === note.dataset.prefill)) {
+        note.value = note.dataset.prefill = b.dataset.book || "";
+      }
       dialog.showModal();
     }),
 );
@@ -113,13 +126,13 @@ form.onsubmit = async (e) => {
     form.hidden = true;
     $("#success").hidden = false;
     $("#success").textContent =
-      "Request received for review. Your date is tentative. No meeting has been scheduled or invitation sent.";
+      "Request received for review. Any proposed date is tentative. No meeting has been scheduled or invitation sent.";
     if (dialog.open) $("#success").focus();
   } catch {
     alert.textContent = "Could not confirm your request. Please try again.";
   } finally {
     button.disabled = false;
     form.removeAttribute("aria-busy");
-    label.textContent = "Request demo ";
+    label.textContent = "Send request ";
   }
 };

@@ -49,13 +49,18 @@ export async function POST(request) {
     return error instanceof HttpError ? fail(error.status, error.message) : fail(400, 'Invalid request.');
   }
   try {
+    // Keep four-field requests compatible during a rolling Railway deployment.
+    const { handoff, ...legacy } = fields;
     const result = await fetch(backend + '/api/demos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: backend },
-      body: JSON.stringify(fields),
+      body: JSON.stringify(handoff ? fields : legacy),
       redirect: 'error',
       signal: AbortSignal.timeout(12000),
     });
+    if (result.status === 400 && (handoff || !fields.date)) {
+      return fail(400, 'The booking service is updating. Please choose a date and leave the task blank, or try again shortly.');
+    }
     if (result.status === 429) return limited();
     if (result.status === 200 && (await result.json())?.accepted === true) {
       return Response.json({ accepted: true }, { headers });

@@ -23,9 +23,19 @@ test('Vercel rejects malformed or cross-site requests before forwarding', async 
     ['{', {}, 400],
     [JSON.stringify({ ...demo, date: '2099-02-29' }), {}, 400],
     [JSON.stringify({ ...demo, extra: 'x' }), {}, 400],
+    [JSON.stringify({ ...demo, handoff: 'x'.repeat(501) }), {}, 400],
     [JSON.stringify({ ...demo, email: 'bad.@example.com' }), {}, 400],
   ]) assert.equal((await send(body, headers)).status, status);
   assert.equal(upstream.mock.callCount(), 0);
+});
+
+test('a rolling backend update never silently drops a task or resubmits a rejected request', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({}, { status: 400 }));
+  const response = await send(JSON.stringify({ ...demo, date: '', handoff: 'Prepare the report' }));
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /choose a date/);
+  assert.equal(upstream.mock.callCount(), 1);
+  assert.equal(JSON.parse(upstream.mock.calls[0].arguments[1].body).handoff, 'Prepare the report');
 });
 
 test('Vercel only forwards validated fields and requires an explicit acceptance', async t => {
@@ -81,7 +91,7 @@ test('all public routes, icons and service links resolve', () => {
     const html = page(path);
     assert.ok(sitemap.includes('<loc>https://aikraio.vercel.app' + path + '</loc>'));
     assert.ok(html.includes('rel="canonical" href="https://aikraio.vercel.app' + path + '"'));
-    assert.doesNotMatch(html, /dialer|pricing|copilot|calling seats|data-action=|<iframe/i);
+    assert.doesNotMatch(html, /dialer|copilot|calling seats|data-action=|<iframe/i);
     assert.equal(html.match(/<h1>/g)?.length, 1);
     const profiles = new Set(['https://x.com/aikraao', 'https://www.linkedin.com/in/aikra-io-807863457/']);
     for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {

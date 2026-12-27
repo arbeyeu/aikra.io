@@ -1,174 +1,96 @@
-.mask { display: block; overflow: clip; padding: .06em 0 .15em; margin: -.06em 0 -.15em }
-.mask + .mask { margin-top: -.2em }
-.mask > * { display: inline-block }
-:is(main,section,.role)[tabindex="-1"]:focus-visible { outline: none }
-:is(section,.role)[tabindex="-1"]:focus-visible :is(.kicker,h2),
-main:focus-visible h1 { text-decoration: underline var(--lilac) 2px; text-underline-offset: 6px }
-.tile:is(:hover,:focus-within) { border-color: #a1a5ff77 }
+@keyframes nudge { 45% { translate:3px } 75% { translate:-1px } }
+@keyframes float { 50% { translate:0 -9px } }
+@keyframes orbit { to { transform:rotate(360deg) } }
+@keyframes energy { to { opacity:.58; scale:1.05; translate:1% -2% } }
 
-@media (prefers-reduced-motion: no-preference) {
-  :root { --settle: cubic-bezier(.21,.82,.24,1); --lift: clamp(16px,2vw,30px) }
-  html:not(.still,.gliding) { scroll-behavior: smooth }
-  html:not(.still) :is(.btn,.icon,.tile,.index a,nav a,summary,.motion-toggle) {
-    transition: transform .38s var(--ease), color .25s, border-color .25s, box-shadow .3s;
-  }
-  .entering header { animation: settle-nav .54s var(--settle) backwards }
-  .entering :where(.badge,.intro .actions,.index,.detail .split,.privacy h1,.catalog .heading,.catalog .role:first-of-type:not(.arrive)) {
-    animation: lift .65s var(--settle) backwards;
-  }
-  .entering .mask > * { animation: word .74s var(--settle) 60ms backwards }
-  .entering .mask > :nth-child(2) { animation-delay: 125ms }
-  .entering .mask + .mask > :first-child { animation-delay: 190ms }
-  .entering .mask + .mask > :nth-child(2) { animation-delay: 255ms }
-  .entering .mask > em { animation-delay: 320ms }
-  .entering .intro .actions { animation-delay: 410ms }
-  .entering .index { animation-delay: 480ms }
-  .entering .catalog .index { animation-delay: 90ms }
-  .entering .catalog .role:first-of-type:not(.arrive) { animation-delay: 160ms }
+@keyframes data-flow { to { stroke-dashoffset:-44 } }
+@keyframes streak { from { stroke-dashoffset:7 } to { stroke-dashoffset:-102 } }
+@keyframes slider { to { transform:translateY(64px) } }
+@keyframes slider-up { to { transform:translateY(-83px) } }
+@keyframes pulse { to { scale:1 .48 } }
+@keyframes graph { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes fade-up { from { opacity:.15; translate:0 14px } }
+@keyframes connect { to { background-position:0 200% } }
+@keyframes sweep { to { background-position:100% 50% } }
+@keyframes spread { to { translate:12px 0 } }
+@media screen {
+  html.motion-enabled:not(:has(dialog[open])) { scroll-behavior:smooth }
 
-  .heading.arrive > *, .end.arrive > :where(:not(.wordmark)) { animation: lift .62s var(--settle) backwards }
-  :is(.heading,.end).arrive h2 { animation-delay: 60ms }
-  :is(.heading,.end).arrive p { animation-delay: 125ms }
-  .end.arrive .btn { animation-delay: 190ms }
-  :is(.tile,.role).arrive { animation: lift .68s var(--settle) var(--delay,60ms) backwards }
-  :is(.tile,.role).arrive .sculpture { animation: unfurl .75s var(--settle) calc(var(--delay,60ms) + 75ms) backwards }
-  .process li.arrive { animation: lift .62s var(--settle) backwards }
-  :is(.faq details,.notes article,.flows li,.principles article,.choices).arrive {
-    --lift: 16px; animation: lift .48s var(--settle) var(--delay,50ms) backwards;
-  }
-  .examples.arrive { animation: lift .64s var(--settle) 110ms backwards }
-  html:not(.still) .example[role="tabpanel"]:not([hidden]) > div { animation: slide .45s var(--settle) backwards }
-  html:not(.still) .example[role="tabpanel"]:not([hidden]) .art { animation: lift .5s var(--settle) 60ms backwards }
-  .wordmark.arrive strong { animation: lift .75s var(--settle) backwards }
-  .wordmark.arrive::after { animation: sweep 1.48s cubic-bezier(.37,.04,.25,1) 100ms backwards }
-  @media (min-width:701px) { .tile:nth-child(even) { --delay: 130ms } }
-  @media (min-width:541px) { .principles article:nth-child(even) { --delay: 110ms } }
-  @media (min-width:1021px) {
-    .principles article:nth-child(3) { --delay: 170ms }
-    .principles article:nth-child(4) { --delay: 230ms }
-  }
-  html:not(.still) :is(details[open] p,dialog[open],#mainnav.open) {
-    --lift: 8px;
-    animation: lift .3s var(--ease);
-  }
-  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    html:not(.still) details::details-content {
-      interpolate-size: allow-keywords;
-      height: 0;
-      overflow: clip;
-      transition: height .36s var(--ease), content-visibility .36s allow-discrete;
-    }
-    html:not(.still) details[open]::details-content { height: auto }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    html:not(.still) .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 30px #8e96ff44 }
-    html:not(.still) .btn:active { transform: scale(.97) }
-    html:not(.still) .btn:hover .icon { transform: translateX(3px) }
-    html:not(.still) .tile:hover { transform: translateY(-4px) }
-  }
+  #mainnav a::after { transition:transform .33s var(--ease) }
+  .in-view .orb,.in-view .network button svg { animation:float 6s ease-in-out infinite }
+  .in-view .orb img { animation:orbit 54s linear infinite }
+  .dashboard .orb img { animation:none }
+  .in-view .task .orb { animation:none }
+  .in-view .employee:hover .orb { filter:brightness(1.2); box-shadow:0 0 22px #007bff44 }
+  .in-view .clock svg { animation:orbit 20s linear infinite }
+  .in-view .bars3d b { animation:pulse 2.6s ease-in-out infinite alternate }
+  .in-view .bars3d b:nth-child(even) { animation-delay:-1.35s }
+  .in-view .control circle { animation:slider 3s ease-in-out infinite alternate }
+  .in-view .control circle:nth-of-type(n+2) { animation-name:slider-up; animation-duration:4.1s }
+  .in-view .control circle:last-child { animation-duration:2.3s }
+  .in-view .velocity path[stroke-width] { animation:streak 3.4s linear infinite }
+  .in-view .velocity path:nth-of-type(4n) { animation-delay:-1.2s }
+  .in-view .velocity path:nth-of-type(6n) { animation-delay:-1.85s }
+  .in-view .intelligence path:last-child { stroke-dasharray:14 8; animation:data-flow 2s infinite linear }
+  .in-view .flexibility path { transform-box:fill-box; transform-origin:center; animation:orbit 12s infinite linear }
+  .in-view .flexibility g:nth-of-type(even) path { animation-direction:reverse }
+  .in-view .network path { animation:data-flow 1.8s linear infinite }
+  .in-view .layers i { animation:spread 3s ease-in-out infinite alternate }
+  .in-view .layers i:nth-child(2) { animation-delay:-.8s }
+  .in-view .layers i:nth-child(3) { animation-delay:-1.6s }
+  .in-view .layers i:last-child { animation-delay:-2.4s }
+  .in-view #plot path:last-child { stroke-dasharray:1; animation:graph 1s ease-out }
+  .in-view .signature { animation:sweep 5s ease-in-out infinite alternate }
+  .in-view .running .orb,.in-view .network button[aria-pressed=true] svg { animation:energy 1.4s infinite alternate }
+  .in-view .product,.in-view .records-ui div,details[open] p { animation:fade-up .48s ease-out backwards }
+  .in-view .records-ui div:nth-child(2) { animation-delay:.08s }
+  .in-view .records-ui div:nth-child(3) { animation-delay:.16s }
+  .in-view .records-ui div:nth-child(4) { animation-delay:.24s }
+  .in-view .records-ui div:nth-child(5) { animation-delay:.32s }
+  .in-view .layout-0 .records-ui div::after,.in-view .stage-row::after { animation:connect 1s linear infinite }
+  .surface,.network button,.metric,.progress-dots i,.btn svg,summary svg,.drawing { transition:translate .45s var(--ease),box-shadow .4s,border-color .35s,scale .45s,transform .4s }
+  .employee:hover,.benefit:hover,.plan:hover { translate:0 -5px; border-color:#5caaff88; box-shadow:0 10px 40px #007bff20 }
+  .benefit .drawing { transition:scale .5s var(--ease) }
+  .benefit:hover .drawing { scale:1.04 }
+  .btn:hover svg { translate:2px -1px }
 }
-/* Named timelines keep each drawing tied to its own position on the page. */
-.ribbons { display: none }
-@supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
-  .scroll-art .terrain {
-    animation: drift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0px 100svh;
-  }
-  .scroll-art .ribbons {
-    display: block; pointer-events: none; position: absolute; z-index: -1;
-    bottom: 14%; left: -16%; width: 132%; height: 35%; overflow: visible;
-    animation: weave linear both;
-  }
-  .scroll-art .ribbons use:first-of-type { animation: cross-current linear both }
-  .scroll-art .ribbons, .scroll-art .ribbons use:first-of-type {
-    animation-timeline: scroll(root); animation-range: 0px 82svh;
-  }
+@media(prefers-reduced-motion:reduce) {
+html:not(.motion-enabled) *,html:not(.motion-enabled) *::before,html:not(.motion-enabled) *::after {
+  transition:none!important; animation:none!important; scroll-behavior:auto!important
+}
+}
+.still *,.still *::before,.still *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
 
-  .scroll-art .sculpture { view-timeline: --drawing block }
-  .scroll-art .sculpture svg { overflow: visible; animation: float linear both }
-  .scroll-art .strand { transform-origin: center; animation: var(--movement) linear both }
-  .scroll-art .strand:first-child { --side: -1 }
-  .scroll-art .strand:nth-child(2) { --side: 0 }
-  .scroll-art .strand:last-child { --side: 1 }
-  .receptionist { --movement: ripple }
-  .lead-generation { --movement: orbit }
-  .email-automation { --movement: fold }
-  .operations-management { --movement: stack }
-  .scroll-art .email-automation .strand { transform-origin: 464px 50px }
-  .scroll-art .sculpture svg, .scroll-art .strand {
-    animation-timeline: --drawing;
-    animation-range: cover 8% cover 92%;
-  }
+@media(forced-colors:active) {
+  .signature { color:CanvasText }
+  [aria-pressed=true],[aria-selected=true] { outline:2px solid Highlight }
+}
 
-  .scroll-art .process ol { position: relative; view-timeline: --steps block }
-  .scroll-art .process ol::before {
-    content: ""; position: absolute; left: -1.5px; top: 8px; bottom: 0; width: 2px;
-    background: linear-gradient(#7871fc, #b1a5ff 88%, #faf5ff);
-    box-shadow: 0 0 12px #9885ff9c; transform-origin: top;
-    animation: trace linear both; animation-timeline: --steps;
-    animation-range: cover 24% cover 80%;
-  }
-  .scroll-art .process li { view-timeline: --step block }
-  .scroll-art .contour {
-    animation: turn linear both; animation-timeline: --step;
-    animation-range: cover 8% cover 73%;
-  }
-  .scroll-art .wordmark { view-timeline: --finale block }
-  .scroll-art .wordmark span {
-    animation: part linear both; animation-timeline: --finale;
-    animation-range: entry 0% entry 100%;
-  }
-  .scroll-art .wordmark span:last-child { --side: -1 }
-}
-@keyframes weave {
-  0% { opacity: 0; transform: translate(-7%, 6%) }
-  35% { opacity: .65 }
-  78% { opacity: .5 }
-  100% { opacity: 0; transform: translate(7%, 26%) }
-}
-@keyframes cross-current { to { transform: translate(-16%, -22%) scaleX(1.15) } }
-@keyframes ripple {
-  from { transform: translateX(calc(var(--side) * -7%)) scaleY(.65) }
-  50% { transform: none }
-  to { transform: translateX(calc(var(--side) * 6%)) scaleY(1.12) }
-}
-@keyframes orbit {
-  from { transform: rotate(calc(-36deg + var(--side) * 26deg)) }
-  to { transform: rotate(calc(36deg - var(--side) * 26deg)) }
-}
-@keyframes fold {
-  from { transform: rotate(calc(10deg + var(--side) * 13deg)) }
-  to { transform: rotate(calc(-10deg - var(--side) * 13deg)) }
-}
-@keyframes stack {
-  from { transform: translate(calc(var(--side) * 6%), calc(var(--side) * 9%)) }
-  54% { transform: none }
-  to { transform: translate(calc(var(--side) * -4%), calc(var(--side) * 7%)) }
-}
-@keyframes trace { from { transform: scaleY(0) } }
-@keyframes turn { from { rotate: -38deg; scale: .78 } to { rotate: 16deg; scale: 1.06 } }
-@keyframes part { from { translate: calc(var(--side, 1) * 8%) 0 } to { translate: 0 0 } }
+@keyframes refraction { to { rotate:360deg } }
+@keyframes typing { 0% { clip-path:inset(0 100% 0 0) } 45%,100% { clip-path:inset(0) } }
+@keyframes progress { from { scale:0 1 } }
+@keyframes rise { from { scale:1 .05 } }
 
-@keyframes settle-nav { from { opacity: 0; transform: translateY(-10px) } }
-@keyframes word {
-  from { opacity: 0; filter: blur(9px); transform: translateY(80%) }
-  60% { opacity: 1; filter: blur(1px) }
-  to { filter: blur(0); transform: none }
+@media screen {
+  #kinetic.spin { animation:refraction 68s linear infinite paused }
+  .in-view #kinetic.spin { animation-play-state:running }
+  .in-view .lens::before { animation:refraction 22s linear infinite }
+  .in-view .lens { animation:float 8s ease-in-out infinite }
+  .in-view .source-tree path { animation:data-flow 2.5s linear infinite }
+  .in-view .meter { animation:progress 1s ease both; transform-origin:left }
+  .in-view .team-chart span { animation:rise .8s ease-out both }
+  .in-view .sign-in span { animation:typing 5s steps(16) infinite }
+  .in-view .sample { animation:fade-up .45s ease backwards }
+
+  .in-view .selected { animation:fade-up .4s ease-out }
+  .in-view .select-demo button:not([aria-pressed=true]) .orb { animation:float 4s ease-in-out infinite }
 }
-@keyframes lift { from { opacity: 0; transform: translateY(var(--lift)) } }
-@keyframes unfurl { from { opacity: 0; transform: rotate(-6deg) scale(.88) } }
-@keyframes slide { from { opacity: 0; transform: translateX(22px) } }
-@keyframes float { from { transform: translateY(6%) scale(.94) } to { transform: translateY(-6%) scale(1.035) } }
-@keyframes drift { to { transform: translateY(10%) } }
-@keyframes sweep {
-  from { opacity: 0; transform: translateX(-48%) rotate(-9deg) }
-  42% { opacity: 1 }
-  to { transform: translateX(19%) rotate(-9deg) }
-}
-@media (forced-colors: active) {
-  em { -webkit-text-fill-color: currentColor }
-  .wordmark strong { color: CanvasText }
-  .choices [aria-selected="true"] { outline: 2px solid Highlight }
-  .terrain { display: none }
+
+@keyframes radiance { from { opacity:.77 } to { opacity:1; scale:1.04 1.07 } }
+@keyframes glint { 0%,20% { background-position:110% 0 } 68%,100% { background-position:-70% 0 } }
+@keyframes tide { to { transform:translate3d(-45%,33%,0) scale(1.1) } }
+@media screen {
+  .launch.in-view::before { animation:radiance 5s ease-in-out alternate infinite }
+  .in-view .workspace-badge::after { animation:glint 5.6s ease-in-out infinite }
+  .lagoon:has(.water-active)::before { animation:tide 8s ease-in-out alternate infinite }
 }

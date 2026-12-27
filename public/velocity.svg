@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220">
+<defs>
+<linearGradient id="g">
+<stop stop-color="#ffb33c"/>
+<stop offset=".5" stop-color="#fff"/>
+<stop offset="1" stop-color="#168dff"/>
+</linearGradient>
+</defs>
+<path d="M0 180 L206 -20" stroke="#ffffff33" fill="none"/>
+<path d="M0 180 L206 -20" pathLength="100" stroke="#7dc5ff" stroke-dasharray="7 100" stroke-dashoffset="-27" stroke-width="2.6"/>
+<path d="M30 35 L455 145" stroke="#ffffff33" fill="none"/>
+<path d="M30 35 L455 145" pathLength="100" stroke="#ffd264" stroke-dasharray="7 100" stroke-dashoffset="-64" stroke-width="2.6"/>
+<path d="M68 265 L198 -10" stroke="#ffffff33" fill="none"/>
+<path d="M68 265 L198 -10" pathLength="100" stroke="#7dc5ff" stroke-dasharray="7 100" stroke-dashoffset="-16" stroke-width="2.6"/>
+<path d="M124 -5 L250 240" stroke="#ffffff33" fill="none"/>
+<path d="M124 -5 L250 240" pathLength="100" stroke="#ffd264" stroke-dasharray="7 100" stroke-dashoffset="-53" stroke-width="2.6"/>
+<path d="M25 249 L495 75" stroke="#ffffff33" fill="none"/>
+<path d="M25 249 L495 75" pathLength="100" stroke="#7dc5ff" stroke-dasharray="7 100" stroke-dashoffset="-5" stroke-width="2.6"/>
+<path d="M287 265 L439 0" stroke="#ffffff33" fill="none"/>
+<path d="M287 265 L439 0" pathLength="100" stroke="#ffd264" stroke-dasharray="7 100" stroke-dashoffset="-42" stroke-width="2.6"/>
+<path d="M102 4 L454 214" stroke="#ffffff33" fill="none"/>
+<path d="M102 4 L454 214" pathLength="100" stroke="#7dc5ff" stroke-dasharray="7 100" stroke-dashoffset="-79" stroke-width="2.6"/>
+<path d="M260 -15 L509 39" stroke="#ffffff33" fill="none"/>
+<path d="M260 -15 L509 39" pathLength="100" stroke="#ffd264" stroke-dasharray="7 100" stroke-dashoffset="-31" stroke-width="2.6"/>
+<path d="M399 256 L254 -36" stroke="#ffffff33" fill="none"/>
+<path d="M399 256 L254 -36" pathLength="100" stroke="#7dc5ff" stroke-dasharray="7 100" stroke-dashoffset="-68" stroke-width="2.6"/>
+</svg>

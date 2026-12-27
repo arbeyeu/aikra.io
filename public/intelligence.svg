@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220">
+<defs>
+<linearGradient id="g">
+<stop stop-color="#ffb33c"/>
+<stop offset=".5" stop-color="#fff"/>
+<stop offset="1" stop-color="#168dff"/>
+</linearGradient>
+</defs>
+  <g fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M233 202H202L181 181H155L128 154V70L149 49H174L207 16H233ZM247 16H273L306 49H331L352 70V154L325 181H299L278 202H247Z"/>
+    <path d="M233 44H211L192 63H163M233 100H195L178 83M233 130H221L199 151H166M233 170H219L209 181M128 110H169M247 61H275L292 78H318M247 96H316M247 126H287L303 143H327M247 159H269L280 170M352 115H324"/>
+    <circle cx="161" cy="63" r="5" stroke="#ffe6b5"/>
+    <circle cx="177" cy="82" r="5" stroke="#ffe6b5"/>
+    <circle cx="166" cy="151" r="5" stroke="#ffe6b5"/>
+    <circle cx="208" cy="181" r="5" stroke="#ffe6b5"/>
+    <circle cx="169" cy="110" r="5" stroke="#ffe6b5"/>
+    <circle cx="318" cy="78" r="5" stroke="#b0e1ff"/>
+    <circle cx="316" cy="96" r="5" stroke="#b0e1ff"/>
+    <circle cx="327" cy="143" r="5" stroke="#b0e1ff"/>
+    <circle cx="280" cy="170" r="5" stroke="#b0e1ff"/>
+    <circle cx="324" cy="115" r="5" stroke="#b0e1ff"/>
+  </g>
+</svg>
