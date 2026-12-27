@@ -4,11 +4,11 @@ import { icon } from "./public/shared.js";
 export const ribbons = `<svg class="ribbons" aria-hidden="true" viewBox="0 0 1200 300" preserveAspectRatio="none" fill="none">
   <defs>
     <linearGradient id="silk">
-      <stop stop-color="#8582ff" stop-opacity="0"/>
-      <stop offset=".27" stop-color="#aba7ff"/>
-      <stop offset=".5" stop-color="#fcfaff"/>
-      <stop offset=".73" stop-color="#b298ff"/>
-      <stop offset="1" stop-color="#666fff" stop-opacity="0"/>
+      <stop stop-color="#999999" stop-opacity="0"/>
+      <stop offset=".27" stop-color="#b8b8b8"/>
+      <stop offset=".5" stop-color="#fbfbfb"/>
+      <stop offset=".73" stop-color="#b2b2b2"/>
+      <stop offset="1" stop-color="#868686" stop-opacity="0"/>
     </linearGradient>
     <g id="strands" stroke="url(#silk)" stroke-width=".8">
       ${Array.from({ length: 21 }, (_, n) =>
@@ -86,9 +86,9 @@ export function sculpture(slug) {
   return `<div class="sculpture ${slug}" aria-hidden="true">
     <svg viewBox="0 0 600 300" fill="none" stroke="url(#hue-${slug})" stroke-linejoin="round">
       <defs><linearGradient id="hue-${slug}" x1="0" y1="0" x2="1" y2=".6">
-        <stop stop-color="#4643da"/><stop offset=".32" stop-color="#a5abff"/>
-        <stop offset=".54" stop-color="#f5edff"/><stop offset=".77" stop-color="#ab89ff"/>
-        <stop offset="1" stop-color="#616afb"/>
+        <stop stop-color="#5f5f5f"/><stop offset=".32" stop-color="#b9b9b9"/>
+        <stop offset=".54" stop-color="#f2f2f2"/><stop offset=".77" stop-color="#a7a7a7"/>
+        <stop offset="1" stop-color="#828282"/>
       </linearGradient></defs>
       <g stroke-opacity=".72">
         ${[0, 13, 25].map((start, j, cuts) =>

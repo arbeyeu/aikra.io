@@ -1,4 +1,4 @@
-import { createSculpture } from './sculpture.js?v=16';
+import { createSculpture } from './sculpture.js?v=20';
 import { icon } from './shared.js';
 
 const root = document.documentElement;

@@ -10,9 +10,9 @@ Use Node 24.13 or later in the Node 24 series. Run these commands in the directo
 
 On Windows PowerShell, use `npm.cmd run preview` if script execution is restricted. Open http://127.0.0.1:4173. The review server binds to the loopback address and keeps synthetic requests only in memory. Stop it with Ctrl+C. Set REVIEW_PORT to choose another port.
 
-The sunrise review uses http://127.0.0.1:4174/ so the previous demo can stay open. To restart it from PowerShell, run the following from this folder.
+The graphite review uses http://127.0.0.1:4175/ so the previous demo can stay open. To restart it from PowerShell, run the following from this folder.
 
-  $env:REVIEW_PORT = '4174'
+  $env:REVIEW_PORT = '4175'
   npm.cmd run preview
 
 Use the arrows beside the sculpture in AI Employees to cycle through nine employee concepts. The play and pause control respects the system motion setting at first load and lets visitors opt in for the current visit. A manual pause is saved in local storage. On slower devices the animation switches from redrawing individual surfaces to rotating the rendered sculpture. The same controls work with motion off.

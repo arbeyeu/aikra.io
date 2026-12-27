@@ -33,8 +33,8 @@ function renderGraph() {
     path += ' C' + mid + ' ' + oldY + ' ' + mid + ' ' + y + ' ' + x + ' ' + y;
   }
   plot.innerHTML = '<svg aria-hidden="true" viewBox="0 0 500 145" preserveAspectRatio="none">' +
-  '<defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#168dff" stop-opacity=".5"/><stop offset="1" stop-color="#168dff" stop-opacity="0"/></linearGradient></defs>' +
-  '<path d="' + path + ' V145 H0 Z" fill="url(#area)"/><path d="' + path + '" pathLength="1" fill="none" stroke="#379cff" stroke-width="2.5"/></svg>';
+  '<defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#cccccc" stop-opacity=".5"/><stop offset="1" stop-color="#cccccc" stop-opacity="0"/></linearGradient></defs>' +
+  '<path d="' + path + ' V145 H0 Z" fill="url(#area)"/><path d="' + path + '" pathLength="1" fill="none" stroke="#ededed" stroke-width="2.5"/></svg>';
   const markers = coords.map(([x, y], j) => {
     const button = document.createElement('button');
     const day = month ? 'W' + (j + 1) : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][j];

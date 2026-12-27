@@ -4,7 +4,7 @@ Run `npm run preview` with Node 24.13 or a later 24.x release. Review data is lo
 
 ## Silver horizon revision
 
-The hero follows the supplied 1152 × 563 annotation. The centered headline and six navigation links preserve the AIKRA copy and destinations. The badge links to the employee catalogue instead of announcing an unverified beta date. CSS and Canvas render a silver planetary rim and white stars on black. The buttons, glass workspace and employee profiles retain blue and amber accents.
+The hero follows the supplied 1152 × 563 annotation. The centered headline and six navigation links preserve the AIKRA copy and destinations. The badge links to the employee catalogue instead of announcing an unverified beta date. CSS and Canvas render a silver planetary rim and white stars on black. The interface uses black, graphite and silver throughout. The primary actions and selected chart points use a brighter silver to stand out. The dashboard moves once on the first downward scroll and then stays centered.
 
 At 941 CSS pixels and wider, the demo workspace uses translucent panels with an animated SVG reflection behind the data. Moving the pointer shifts the reflection along the rim. The wave is diffused once behind translucent surfaces, avoiding an animated full-panel backdrop blur. Smaller screens use opaque panels for readability. The interactive sculpture now appears in AI Employees. The motion control is beside the demo label.
 

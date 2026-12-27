@@ -82,7 +82,7 @@ function dashboard() {
   return `<div class="lagoon">
     <div class="water" aria-hidden="true">
       <svg viewBox="0 0 1600 760" preserveAspectRatio="none" fill="none">
-        <defs><linearGradient id="tide"><stop stop-color="#ff8a00"/><stop offset=".26" stop-color="#ffce90"/><stop offset=".53" stop-color="#86f2ff"/><stop offset="1" stop-color="#007bff"/></linearGradient></defs>
+        <defs><linearGradient id="tide"><stop stop-color="#828282"/><stop offset=".26" stop-color="#f6f6f6"/><stop offset=".53" stop-color="#c5c5c5"/><stop offset="1" stop-color="#939393"/></linearGradient></defs>
         <g stroke="url(#tide)">${Array.from({length: 18}, (_, j) => `<path d="M-30 ${144 + j * 15} C405 ${-180 + j * 7},640 ${870 - j * 18},1030 ${468 + j * 6} S1430 ${182 - j * 10},1640 ${48 + j * 12}" stroke-width="${j === 7 ? 14 : 2}"/>`).join('')}</g>
       </svg>
     </div>

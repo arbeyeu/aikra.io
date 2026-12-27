@@ -21,7 +21,7 @@
   .in-view .orb img { animation:orbit 54s linear infinite }
   .dashboard .orb img { animation:none }
   .in-view .task .orb { animation:none }
-  .in-view .employee:hover .orb { filter:brightness(1.2); box-shadow:0 0 22px #007bff44 }
+  .in-view .employee:hover .orb { filter:brightness(1.2); box-shadow:0 0 22px #6c6c6c44 }
   .in-view .clock svg { animation:orbit 20s linear infinite }
   .in-view .bars3d b { animation:pulse 2.6s ease-in-out infinite alternate }
   .in-view .bars3d b:nth-child(even) { animation-delay:-1.35s }
@@ -49,7 +49,7 @@
   .in-view .records-ui div:nth-child(5) { animation-delay:.32s }
   .in-view .layout-0 .records-ui div::after,.in-view .stage-row::after { animation:connect 1s linear infinite }
   .surface,.network button,.metric,.progress-dots i,.btn svg,summary svg,.drawing { transition:translate .45s var(--ease),box-shadow .4s,border-color .35s,scale .45s,transform .4s }
-  .employee:hover,.benefit:hover,.plan:hover { translate:0 -5px; border-color:#5caaff88; box-shadow:0 10px 40px #007bff20 }
+  .employee:hover,.benefit:hover,.plan:hover { translate:0 -5px; border-color:#a1a1a188; box-shadow:0 10px 40px #6c6c6c20 }
   .benefit .drawing { transition:scale .5s var(--ease) }
   .benefit:hover .drawing { scale:1.04 }
   .btn:hover svg { translate:2px -1px }
