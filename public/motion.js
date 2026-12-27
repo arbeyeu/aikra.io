@@ -61,6 +61,33 @@ if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 let cleanup;
 let first = true;
 let override = false;
+let dashboardEntered = Boolean(location.hash) || scrollY > 0;
+
+// Start on the first downward scroll once enough of the panel is visible.
+// Finish centered even when scrolling stops halfway through the entrance.
+function dashboardEntrance(signal) {
+  if (!dashboard || dashboardEntered) return;
+  ScrollTrigger.create({
+    trigger: dashboard,
+    start: () => Math.max(2, dashboard.getBoundingClientRect().top + scrollY - innerHeight + 110),
+    once: true,
+    onEnter() {
+      dashboardEntered = true;
+      const top = dashboard.getBoundingClientRect().top;
+      if (top <= 0 || top >= innerHeight || location.hash) return;
+
+      const gutter = (document.documentElement.clientWidth - dashboard.offsetWidth) / 2;
+      const travel = Math.min(64, Math.max(0, gutter - 6));
+      const frames = [0, -travel, travel * .72, 0].map((x, index) => ({
+        transform: 'translate3d(' + x + 'px,0,0)',
+        offset: [0, .28, .69, 1][index],
+        easing: 'ease-in-out',
+      }));
+      const entrance = dashboard.animate(frames, { duration: 1350 });
+      signal.addEventListener('abort', () => entrance.cancel(), { once: true });
+    },
+  });
+}
 
 const links = [...document.querySelectorAll('#mainnav a')];
 const sections = links.map(link => document.getElementById(link.hash.slice(1)));
@@ -78,7 +105,10 @@ function sync() {
   root.classList.toggle('motion-enabled', !still);
   root.classList.toggle('still', still);
   toggle.hidden = false;
-  if (still) sculpture?.finish();
+  if (still) {
+    dashboardEntered = true;
+    sculpture?.finish();
+  }
   toggle.setAttribute('aria-label', still ? 'Resume motion' : 'Pause motion');
   toggle.innerHTML = icon(still ? 'play' : 'pause');
   if (still || !gsap || !ScrollTrigger) return;
@@ -95,6 +125,7 @@ function sync() {
   const context = gsap.context(() => {
     const launch = document.querySelector('.launch');
     if (launch) {
+      dashboardEntrance(controller.signal);
       if (first && scrollY < 10 && !location.hash) {
         const intro = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
         intro.from('.mission > *', { y: 25, opacity: 0, stagger: .1, duration: .92 })

@@ -152,10 +152,10 @@ export function page(path) {
   <meta name="theme-color" content="#000000"><link rel="icon" href="/a.svg">
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/bootstrap-grid.min.css"><link rel="stylesheet" href="/style.css?v=18">
-  <link rel="stylesheet" href="/workforce.css?v=18"><link rel="stylesheet" href="/motion.css?v=18">
+  <link rel="stylesheet" href="/workforce.css?v=19"><link rel="stylesheet" href="/motion.css?v=18">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
   <script defer src="/gsap.min.js"></script><script defer src="/ScrollTrigger.min.js"></script>
-  <script type="module" src="/app.js?v=18"></script><script type="module" src="/motion.js?v=18"></script>
+  <script type="module" src="/app.js?v=18"></script><script type="module" src="/motion.js?v=19"></script>
   ${path === "/" ? '<script type="module" src="/workspace.js?v=18"></script>' : ''}
 </head><body><a class="skip" href="#content">Skip to content</a>
   <header>${brand}<button class="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainnav">${i("menu")}</button>

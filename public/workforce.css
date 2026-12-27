@@ -732,6 +732,7 @@ summary { font-size:17px; padding:20px 0 }
       radial-gradient(ellipse 32% 44% at 47% 75%,#38cfff62,transparent);
   }
   .water svg { width:100%; height:100%; opacity:.54; filter:blur(9px) }
+  .dashboard.in-view { contain:paint; will-change:transform }
   .lagoon::before {
     content:""; position:absolute; width:27%; height:31%; top:28%; left:49%; z-index:0; pointer-events:none;
     background:radial-gradient(closest-side,#80dbff4a,transparent);
